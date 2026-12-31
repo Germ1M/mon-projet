@@ -13,9 +13,9 @@
   "tides": {
     "url": "https://www.cabaigne.net/france/bretagne/brest/horaire-marees/mois/all/",
     "source_url": "https://www.cabaigne.net/france/bretagne/brest/horaire-marees/mois/all/",
-    "fallback_url": "https://api-maree.fr/tide-extrema?site=brest&from={from}&to={to}&tz=Europe/Paris&key=00000000000000000000000000000000",
-    "fallback_source_url": "https://api-maree.fr/",
-    "fallback_label": "IFREMER / PREVIMER et REFMAR via api-maree.fr · coefficients estimés"
+    "api_url": "https://api-maree.fr/tide-extrema?site=brest&from={from}&to={to}&tz=Europe/Paris&key=00000000000000000000000000000000",
+    "api_source_url": "https://api-maree.fr/",
+    "api_label": "IFREMER / PREVIMER et REFMAR via api-maree.fr · coefficients estimés"
   },
   "pages": {
     "meteo": {

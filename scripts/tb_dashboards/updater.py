@@ -77,54 +77,57 @@ class Updater:
     def _weather(self, now: datetime) -> tuple[object, dict[str, str], list[str]]:
         config = self.config["weather"]
         today = paris_now(now).date()
+        warnings: list[str] = []
         try:
-            data = parse_weather(self.fetcher.get(str(config["url"])), today)
-            return data, {"label": "Météo-France", "url": str(config["source_url"])}, []
-        except SourceError as primary_error:
-            warnings = [f"HTML: {primary_error}"]
+            content = self.fetcher.get(str(config["api_url"]))
+            astronomy_content = None
+            if config.get("astronomy_url"):
+                try:
+                    astronomy_content = self.fetcher.get(str(config["astronomy_url"]))
+                except SourceError as error:
+                    warnings.append(f"Astronomie: {error}")
+            data = parse_weather_api(content, now, astronomy_content)
+            source = {
+                "label": str(config["api_label"]),
+                "url": str(config["api_source_url"]),
+            }
+            return data, source, warnings
+        except SourceError as api_error:
+            warnings.append(f"API: {api_error}")
             try:
-                content = self.fetcher.get(str(config["api_url"]))
-                astronomy_content = None
-                if config.get("astronomy_url"):
-                    try:
-                        astronomy_content = self.fetcher.get(str(config["astronomy_url"]))
-                    except SourceError as error:
-                        warnings.append(f"Astronomie: {error}")
-                data = parse_weather_api(content, now, astronomy_content)
-                source = {
-                    "label": str(config["api_label"]),
-                    "url": str(config["api_source_url"]),
-                }
+                data = parse_weather(self.fetcher.get(str(config["url"])), today)
+                source = {"label": "Météo-France", "url": str(config["source_url"])}
                 return data, source, warnings
-            except SourceError as error:
-                warnings.append(f"API: {error}")
-                raise SourceError(" | ".join(warnings)) from error
+            except SourceError as html_error:
+                warnings.append(f"HTML: {html_error}")
+                raise SourceError(" | ".join(warnings)) from html_error
 
     def _tides(self, now: datetime) -> tuple[object, dict[str, str], list[str]]:
         config = self.config["tides"]
         today = paris_now(now).date()
+        warnings: list[str] = []
         try:
-            data = parse_tides(self.fetcher.get(str(config["url"])), today)
+            url = str(config["api_url"]).format(
+                **{"from": today.isoformat(), "to": (today + timedelta(days=6)).isoformat()}
+            )
+            data = parse_tide_extrema(self.fetcher.get(url), today)
             source = {
-                "label": "prédictions SHOM via cabaigne.net",
-                "url": str(config["source_url"]),
+                "label": str(config["api_label"]),
+                "url": str(config["api_source_url"]),
             }
-            return data, source, []
-        except SourceError as primary_error:
-            warnings = [f"HTML: {primary_error}"]
+            return data, source, warnings
+        except SourceError as api_error:
+            warnings.append(f"API: {api_error}")
             try:
-                url = str(config["fallback_url"]).format(
-                    **{"from": today.isoformat(), "to": (today + timedelta(days=6)).isoformat()}
-                )
-                data = parse_tide_extrema(self.fetcher.get(url), today)
+                data = parse_tides(self.fetcher.get(str(config["url"])), today)
                 source = {
-                    "label": str(config["fallback_label"]),
-                    "url": str(config["fallback_source_url"]),
+                    "label": "prédictions SHOM via cabaigne.net",
+                    "url": str(config["source_url"]),
                 }
                 return data, source, warnings
-            except SourceError as error:
-                warnings.append(f"API: {error}")
-                raise SourceError(" | ".join(warnings)) from error
+            except SourceError as html_error:
+                warnings.append(f"HTML: {html_error}")
+                raise SourceError(" | ".join(warnings)) from html_error
 
     def build_update(self, now: datetime) -> UpdateResult:
         result = UpdateResult()

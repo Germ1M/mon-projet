@@ -42,7 +42,7 @@ def test_config() -> dict[str, object]:
     config["weather"]["astronomy_url"] = "https://sources.test/astronomy"
     config["weather"]["api_label"] = "Open-Meteo test"
     config["tides"]["url"] = "https://sources.test/tides"
-    config["tides"]["fallback_url"] = "https://sources.test/tides-api?from={from}&to={to}"
+    config["tides"]["api_url"] = "https://sources.test/tides-api?from={from}&to={to}"
     for page in ("presse-crypto", "presse-navale", "presse-defense"):
         config["pages"][page]["feeds"] = [
             {
@@ -180,7 +180,7 @@ class SourceTests(unittest.TestCase):
         validate_https_url(config["weather"]["api_url"])
         validate_https_url(config["weather"]["astronomy_url"])
         validate_https_url(config["tides"]["url"])
-        validate_https_url(config["tides"]["fallback_url"])
+        validate_https_url(config["tides"]["api_url"])
         for page in config["pages"].values():
             for feed in page.get("feeds", []):
                 validate_https_url(feed["url"])
@@ -267,7 +267,7 @@ class UpdaterTests(unittest.TestCase):
         self.assertNotIn("presse-crypto.html", result.changes)
         self.assertEqual(sum(status.status == "updated" for status in result.statuses), 4)
 
-    def test_api_fallbacks(self) -> None:
+    def test_api_sources(self) -> None:
         self.fetcher.failures.update({"https://sources.test/weather", "https://sources.test/tides"})
         result = self.updater().build_update(NOW)
         self.assertEqual(result.error_count, 0)
@@ -276,6 +276,20 @@ class UpdaterTests(unittest.TestCase):
         self.assertIn("api-maree.fr", result.changes["marees.html"])
         self.assertIn("coefficients estimés", result.changes["marees.html"])
         self.assertIn("CC BY 4.0", result.changes["marees.html"])
+
+    def test_html_fallbacks(self) -> None:
+        self.fetcher.failures.update(
+            {
+                "https://sources.test/weather-api",
+                "https://sources.test/tides-api?from=2026-12-31&to=2027-01-06",
+            }
+        )
+        result = self.updater().build_update(NOW)
+        self.assertEqual(result.error_count, 0)
+        self.assertIn("Vigilance ORANGE", result.changes["meteo.html"])
+        self.assertIn("Météo-France", result.changes["meteo.html"])
+        self.assertIn("prédictions SHOM", result.changes["marees.html"])
+        self.assertIn("Prochaines grandes marées", result.changes["marees.html"])
 
     def test_private_markers_are_absent(self) -> None:
         result = self.updater().build_update(NOW)
