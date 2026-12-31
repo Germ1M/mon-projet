@@ -1,0 +1,254 @@
+{
+  "branch": "master",
+  "state_file": ".tb-dashboards-state.json",
+  "timezone": "Europe/Paris",
+  "weather": {
+    "url": "https://meteofrance.com/previsions-meteo-france/brest/29200",
+    "source_url": "https://meteofrance.com/previsions-meteo-france/brest/29200"
+  },
+  "tides": {
+    "url": "https://www.cabaigne.net/france/bretagne/brest/horaire-marees/mois/all/",
+    "source_url": "https://www.cabaigne.net/france/bretagne/brest/horaire-marees/mois/all/"
+  },
+  "pages": {
+    "meteo": {
+      "file": "meteo.html"
+    },
+    "marees": {
+      "file": "marees.html"
+    },
+    "presse-crypto": {
+      "file": "presse-crypto.html",
+      "feeds": [
+        {
+          "url": "https://journalducoin.com/feed/",
+          "source": "Journal du Coin",
+          "weight": 1.0
+        },
+        {
+          "url": "https://journalducoin.com/ethereum/feed/",
+          "source": "Journal du Coin · Ethereum",
+          "weight": 1.2
+        },
+        {
+          "url": "https://journalducoin.com/tag/tron-trx/feed/",
+          "source": "Journal du Coin · TRON",
+          "weight": 1.2
+        }
+      ],
+      "include": [
+        "crypto",
+        "ethereum",
+        "eth",
+        "tron",
+        "trx",
+        "bitcoin",
+        "blockchain",
+        "stablecoin",
+        "usdt",
+        "defi",
+        "web3",
+        "altcoin",
+        "mica"
+      ],
+      "exclude": [
+        "sponsored",
+        "commandité",
+        "publicité",
+        "parrainage",
+        "shilling",
+        "signal d'achat",
+        "signaux d'achat",
+        "bonus",
+        "promo"
+      ],
+      "boosts": {
+        "ethereum": 12,
+        "eth": 12,
+        "tron": 12,
+        "trx": 12,
+        "usdt": 5,
+        "stablecoin": 4,
+        "defi": 3,
+        "staking": 3,
+        "mica": 4,
+        "régulation": 3,
+        "bitcoin": 2
+      },
+      "categories": [
+        {
+          "name": "Ethereum",
+          "keywords": ["ethereum", "eth", "vitalik", "erc-20"]
+        },
+        {
+          "name": "TRON / TRX",
+          "keywords": ["tron", "trx", "justin sun", "trc-20", "usdt"]
+        },
+        {
+          "name": "Marché & régulation",
+          "keywords": ["bitcoin", "altcoin", "mica", "régulation", "sec", "amf", "marché", "etf", "institution"]
+        }
+      ],
+      "limit": 6,
+      "min_items": 3
+    },
+    "presse-navale": {
+      "file": "presse-navale.html",
+      "feeds": [
+        {
+          "url": "https://france3-regions.franceinfo.fr/bretagne/finistere/brest/rss",
+          "source": "France 3 Bretagne · Brest",
+          "weight": 1.3
+        },
+        {
+          "url": "https://www.franceinfo.fr/france/bretagne/finistere.rss",
+          "source": "franceinfo · Finistère",
+          "weight": 1.1
+        },
+        {
+          "url": "https://www.opex360.com/category/forces-2/mer/feed/",
+          "source": "Zone Militaire · Forces navales",
+          "weight": 1.2
+        },
+        {
+          "url": "https://www.opex360.com/feed/",
+          "source": "Zone Militaire",
+          "weight": 1.0
+        }
+      ],
+      "include": [
+        "brest",
+        "rade",
+        "marine",
+        "naval",
+        "navale",
+        "navire",
+        "marine nationale",
+        "naval group",
+        "sous-marin",
+        "frégate",
+        "port",
+        "maritime",
+        "flottille",
+        "drones navals",
+        "ouessant",
+        "finistère"
+      ],
+      "exclude": [
+        "sponsored",
+        "commandité",
+        "publicité",
+        "parrainage",
+        "croisière"
+      ],
+      "boosts": {
+        "brest": 15,
+        "rade": 12,
+        "marine nationale": 10,
+        "naval group": 8,
+        "industrie navale": 8,
+        "sous-marin": 6,
+        "frégate": 6,
+        "flottille": 6,
+        "drone": 4,
+        "finistère": 5
+      },
+      "categories": [
+        {
+          "name": "Brest & rade",
+          "keywords": ["brest", "rade", "finistère", "ouessant"]
+        },
+        {
+          "name": "Marine nationale",
+          "keywords": ["marine nationale", "flottille", "marine", "défense navale"]
+        },
+        {
+          "name": "Industrie & programmes",
+          "keywords": ["naval group", "industrie", "chantier", "frégate", "sous-marin", "programme", "navire"]
+        }
+      ],
+      "limit": 6,
+      "min_items": 3
+    },
+    "presse-defense": {
+      "file": "presse-defense.html",
+      "feeds": [
+        {
+          "url": "https://www.opex360.com/feed/",
+          "source": "Zone Militaire",
+          "weight": 1.2
+        },
+        {
+          "url": "https://www.franceinfo.fr/societe/armee-securite-defense.rss",
+          "source": "franceinfo · Armée, sécurité et défense",
+          "weight": 1.1
+        },
+        {
+          "url": "https://fr.euronews.com/rss?level=tag&name=defense",
+          "source": "Euronews · Défense",
+          "weight": 1.0
+        }
+      ],
+      "include": [
+        "défense",
+        "armée",
+        "armées",
+        "ministère",
+        "militaire",
+        "opex",
+        "otan",
+        "dga",
+        "armement",
+        "dissuasion",
+        "cyberdéfense",
+        "drones",
+        "rafale",
+        "caesar",
+        "frégate",
+        "sous-marin",
+        "espace militaire",
+        "lpm",
+        "budget"
+      ],
+      "exclude": [
+        "sponsored",
+        "commandité",
+        "publicité",
+        "parrainage"
+      ],
+      "boosts": {
+        "ministère": 10,
+        "budget": 8,
+        "lpm": 8,
+        "opérations": 6,
+        "opex": 6,
+        "industrie": 6,
+        "dga": 6,
+        "drone": 5,
+        "otan": 5,
+        "ukraine": 4,
+        "cyber": 4
+      },
+      "categories": [
+        {
+          "name": "Politique de défense",
+          "keywords": ["ministère", "budget", "lpm", "réforme", "politique de défense"]
+        },
+        {
+          "name": "Opérations & armées",
+          "keywords": ["opération", "opex", "armée", "exercice", "militaire", "personnel"]
+        },
+        {
+          "name": "Industrie & programmes",
+          "keywords": ["industrie", "dga", "thales", "safran", "dassault", "knds", "missile", "drone", "programme", "armement"]
+        },
+        {
+          "name": "Stratégique",
+          "keywords": ["otan", "europe", "stratégie", "dissuasion", "cyber", "ukraine"]
+        }
+      ],
+      "limit": 6,
+      "min_items": 3
+    }
+  }
+}
