@@ -212,8 +212,9 @@ def publish_update(repo_root: Path, config: dict[str, object], fetcher: HttpFetc
     current_branch = _git(repo_root, ["branch", "--show-current"]).stdout.strip()
     if current_branch != branch:
         raise PublishError(f"La publication doit partir de {branch}, pas de {current_branch}")
-    if _git(repo_root, ["status", "--porcelain"]).stdout.strip():
-        raise PublishError("La copie de travail doit être propre avant publication")
+    status = _git(repo_root, ["status", "--porcelain", "--untracked-files=no"]).stdout.strip()
+    if status:
+        raise PublishError(f"Modifications suivies à valider avant publication: {status}")
     _git(repo_root, ["fetch", "origin", branch])
     _git(repo_root, ["merge", "--ff-only", f"origin/{branch}"])
     updater = Updater(repo_root, config, fetcher)
