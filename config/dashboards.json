@@ -29,11 +29,6 @@
           "url": "https://journalducoin.com/ethereum/feed/",
           "source": "Journal du Coin · Ethereum",
           "weight": 1.2
-        },
-        {
-          "url": "https://journalducoin.com/tag/tron-trx/feed/",
-          "source": "Journal du Coin · TRON",
-          "weight": 1.2
         }
       ],
       "include": [

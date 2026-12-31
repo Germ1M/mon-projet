@@ -46,16 +46,23 @@ class Updater:
     def _news(self, page: str, page_config: dict[str, object], now: datetime) -> tuple[list[Article], list[str]]:
         articles: list[Article] = []
         errors: list[str] = []
+        counts: list[str] = []
         for feed in page_config.get("feeds", []):
             try:
-                articles.extend(parse_feed(self.fetcher.get(str(feed["url"])), feed, now))
+                fetched = parse_feed(self.fetcher.get(str(feed["url"])), feed, now)
+                articles.extend(fetched)
+                counts.append(f"{feed['url']}={len(fetched)} articles")
             except SourceError as error:
                 errors.append(str(error))
         try:
             selected = select_articles(articles, page_config, now)
         except SourceError as error:
             errors.append(str(error))
-            raise SourceError(" | ".join(errors)) from error
+            candidates = "; ".join(
+                f"{article.published.isoformat()} {article.title[:120]}" for article in articles[:10]
+            )
+            details = counts + errors + [f"candidats: {candidates}"]
+            raise SourceError(" | ".join(details)) from error
         return selected, errors
 
     def build_update(self, now: datetime) -> UpdateResult:

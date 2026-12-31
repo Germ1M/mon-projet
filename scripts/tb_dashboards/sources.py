@@ -106,7 +106,10 @@ class HttpFetcher:
 def _match(pattern: str, text: str, label: str, flags: int = re.IGNORECASE) -> re.Match[str]:
     match = re.search(pattern, text, flags)
     if not match:
-        raise SourceError(f"Donnée météo introuvable: {label}")
+        position = text.lower().find(label.lower())
+        start = max(0, position - 200) if position >= 0 else 0
+        excerpt = text[start : start + 1200]
+        raise SourceError(f"Donnée météo introuvable: {label} ; extrait: {excerpt}")
     return match
 
 
@@ -222,6 +225,7 @@ def _next_big_tide(text: str, today: date) -> BigTide | None:
 def parse_tides(content: bytes, today: date) -> TideData:
     soup = BeautifulSoup(content, "html.parser")
     days: dict[date, dict[tuple[str, str, float], TideEvent]] = {}
+    day_texts: dict[date, str] = {}
     headings = soup.find_all(re.compile(r"^h[1-6]$"))
     for heading in headings:
         try:
@@ -240,7 +244,9 @@ def parse_tides(content: bytes, today: date) -> TideData:
                 parts.append(sibling)
         if not parts and heading.parent is not None:
             parts.append(heading.parent.get_text(" ", strip=True))
-        events = _tide_events(normalize_text(" ".join(parts)))
+        text = normalize_text(" ".join(parts))
+        day_texts[day] = text
+        events = _tide_events(text)
         day_events = days.setdefault(day, {})
         for event in events:
             key = (event.time, event.kind, event.height)
@@ -252,7 +258,11 @@ def parse_tides(content: bytes, today: date) -> TideData:
     for day, event_map in zip(sorted(days), selected):
         events = tuple(sorted(event_map.values(), key=lambda event: event.time))
         if not events or not any(event.coefficient is not None for event in events):
-            raise SourceError(f"Marées ou coefficients incomplets pour {day}")
+            event_details = [(event.time, event.kind, event.height, event.coefficient) for event in events]
+            excerpt = day_texts.get(day, "")[:1200]
+            raise SourceError(
+                f"Marées ou coefficients incomplets pour {day} ; événements: {event_details} ; extrait: {excerpt}"
+            )
         tide_days.append(TideDay(day=day, events=events))
     full_text = normalize_text(soup.get_text(" ", strip=True))
     return TideData(days=tuple(tide_days), next_big_tide=_next_big_tide(full_text, today))
