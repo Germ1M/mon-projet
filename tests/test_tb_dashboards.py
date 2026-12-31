@@ -147,6 +147,29 @@ class SourceTests(unittest.TestCase):
         self.assertTrue(keyword_matches("eth", "ethereum et eth"))
         self.assertTrue(keyword_matches("marine nationale", "la Marine nationale arrive"))
 
+    def test_naval_require_excludes_general_brest_news(self) -> None:
+        articles = [
+            Article(
+                title="Attaque du commissariat de Brest",
+                url="https://example.com/commissariat",
+                source="France 3",
+                published=NOW,
+                summary="Une audience est reportée à Brest.",
+            ),
+            Article(
+                title="Brest : la Marine nationale crée une flottille de drones",
+                url="https://example.com/flottille",
+                source="Zone Militaire",
+                published=NOW,
+                summary="La Marine nationale installe une flottille de drones à Brest.",
+            ),
+        ]
+        config = test_config()["pages"]["presse-navale"]
+        config["min_items"] = 1
+        selected = select_articles(articles, config, NOW)
+        self.assertEqual(len(selected), 1)
+        self.assertIn("Marine nationale", selected[0].title)
+
     def test_malformed_feed_is_rejected(self) -> None:
         with self.assertRaises(SourceError):
             parse_feed(b"<rss><channel>", {"source": "Test"}, NOW)

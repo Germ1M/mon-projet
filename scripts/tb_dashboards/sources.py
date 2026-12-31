@@ -508,6 +508,7 @@ def canonical_url(url: str) -> str:
 
 def select_articles(articles: list[Article], config: dict[str, object], now: datetime) -> list[Article]:
     include = [normalize_search_text(str(value)) for value in config.get("include", [])]
+    require = [normalize_search_text(str(value)) for value in config.get("require", [])]
     exclude = [normalize_search_text(str(value)) for value in config.get("exclude", [])]
     boosts = {normalize_search_text(str(key)): int(value) for key, value in config.get("boosts", {}).items()}
     categories = config.get("categories", [])
@@ -515,6 +516,8 @@ def select_articles(articles: list[Article], config: dict[str, object], now: dat
     for article in articles:
         searchable = normalize_search_text(f"{article.title} {article.summary}")
         if include and not any(keyword_matches(keyword, searchable) for keyword in include):
+            continue
+        if require and not any(keyword_matches(keyword, searchable) for keyword in require):
             continue
         if any(keyword_matches(keyword, searchable) for keyword in exclude):
             continue

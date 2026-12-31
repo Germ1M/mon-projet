@@ -124,6 +124,22 @@
           "weight": 1.0
         }
       ],
+      "require": [
+        "marine",
+        "marin",
+        "marins",
+        "naval",
+        "navale",
+        "navire",
+        "maritime",
+        "sous-marin",
+        "frégate",
+        "flottille",
+        "naval group",
+        "drones navals",
+        "bateau",
+        "arsenal"
+      ],
       "include": [
         "brest",
         "rade",
