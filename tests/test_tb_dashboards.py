@@ -1,17 +1,20 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from dataclasses import replace
 from datetime import date, datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from tb_dashboards.models import Article
+from tb_dashboards.models import Article, UpdateResult
 from tb_dashboards.render import render_news, render_tides, render_weather
 from tb_dashboards.sources import (
     SourceError,
@@ -24,7 +27,7 @@ from tb_dashboards.sources import (
     select_articles,
     validate_https_url,
 )
-from tb_dashboards.updater import Updater, apply_changes
+from tb_dashboards.updater import PublishError, Updater, apply_changes, publish_update
 
 NOW = datetime(2026, 12, 31, 16, 0, tzinfo=timezone.utc)
 TODAY = date(2026, 12, 31)
@@ -302,6 +305,52 @@ class UpdaterTests(unittest.TestCase):
         result = self.updater().build_update(NOW)
         self.assertEqual(result.error_count, 5)
         self.assertEqual(result.changes, {})
+
+
+class PublishTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.config = test_config()
+        self.fetcher = FakeFetcher()
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def test_tracked_modification_blocks_publish_with_status(self) -> None:
+        calls: list[list[str]] = []
+
+        def fake_git(repo_root: Path, arguments: list[str]) -> subprocess.CompletedProcess[str]:
+            calls.append(arguments)
+            if arguments == ["branch", "--show-current"]:
+                return subprocess.CompletedProcess(arguments, 0, "master\n", "")
+            if arguments[0] == "status":
+                return subprocess.CompletedProcess(arguments, 0, " M README.md\n", "")
+            raise AssertionError(f"Commande inattendue: {arguments}")
+
+        with patch.dict(os.environ, {"TB_GITHUB_TOKEN": "test-token"}), patch(
+            "tb_dashboards.updater._git", side_effect=fake_git
+        ):
+            with self.assertRaises(PublishError) as context:
+                publish_update(self.root, self.config, self.fetcher, NOW)
+        self.assertIn("README.md", str(context.exception))
+        self.assertIn(["status", "--porcelain", "--untracked-files=no"], calls)
+
+    def test_untracked_tool_files_do_not_block_publish(self) -> None:
+        calls: list[list[str]] = []
+
+        def fake_git(repo_root: Path, arguments: list[str]) -> subprocess.CompletedProcess[str]:
+            calls.append(arguments)
+            if arguments == ["branch", "--show-current"]:
+                return subprocess.CompletedProcess(arguments, 0, "master\n", "")
+            return subprocess.CompletedProcess(arguments, 0, "", "")
+
+        with patch.dict(os.environ, {"TB_GITHUB_TOKEN": "test-token"}), patch(
+            "tb_dashboards.updater._git", side_effect=fake_git
+        ), patch("tb_dashboards.updater.Updater.build_update", return_value=UpdateResult()):
+            result = publish_update(self.root, self.config, self.fetcher, NOW)
+        self.assertEqual(result.changes, {})
+        self.assertIn(["status", "--porcelain", "--untracked-files=no"], calls)
 
 
 class WorkflowTests(unittest.TestCase):
