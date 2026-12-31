@@ -1,0 +1,15 @@
+{
+  "site_id": "brest",
+  "site_name": "Brest",
+  "timezone": "Europe/Paris",
+  "unit": "m",
+  "data": [
+    {"date": "2026-12-31", "extrema": [{"type": "BM", "time": "04:27", "height": 2.416}, {"type": "PM", "time": "10:28", "height": 6.042, "coef": 55}, {"type": "BM", "time": "17:00", "height": 2.484}, {"type": "PM", "time": "23:01", "height": 5.761, "coef": 51}]},
+    {"date": "2027-01-01", "extrema": [{"type": "BM", "time": "05:26", "height": 2.686}, {"type": "PM", "time": "11:30", "height": 5.761, "coef": 47}, {"type": "BM", "time": "17:59", "height": 2.728}]},
+    {"date": "2027-01-02", "extrema": [{"type": "PM", "time": "00:06", "height": 5.645, "coef": 45}, {"type": "BM", "time": "06:31", "height": 2.846}, {"type": "PM", "time": "12:38", "height": 5.626, "coef": 44}, {"type": "BM", "time": "19:03", "height": 2.838}]},
+    {"date": "2027-01-03", "extrema": [{"type": "PM", "time": "01:14", "height": 5.681, "coef": 44}, {"type": "BM", "time": "07:38", "height": 2.855}, {"type": "PM", "time": "13:45", "height": 5.657, "coef": 46}, {"type": "BM", "time": "20:06", "height": 2.806}]},
+    {"date": "2027-01-04", "extrema": [{"type": "PM", "time": "02:16", "height": 5.848, "coef": 49}, {"type": "BM", "time": "08:40", "height": 2.731}, {"type": "PM", "time": "14:44", "height": 5.813, "coef": 52}, {"type": "BM", "time": "21:03", "height": 2.669}]},
+    {"date": "2027-01-05", "extrema": [{"type": "PM", "time": "03:09", "height": 6.084, "coef": 55}, {"type": "BM", "time": "09:34", "height": 2.531}, {"type": "PM", "time": "15:34", "height": 6.026, "coef": 58}, {"type": "BM", "time": "21:52", "height": 2.486}]},
+    {"date": "2027-01-06", "extrema": [{"type": "PM", "time": "03:54", "height": 6.33, "coef": 62}, {"type": "BM", "time": "10:19", "height": 2.314}, {"type": "PM", "time": "16:17", "height": 6.238, "coef": 65}, {"type": "BM", "time": "22:34", "height": 2.306}]}
+  ]
+}

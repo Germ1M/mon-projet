@@ -1,0 +1,51 @@
+name: TB Dashboards
+
+on:
+  schedule:
+    - cron: "0 */4 * * *"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publier les changements sur master"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tb-dashboards-master
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'schedule' || vars.TB_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.TB_GITHUB_TOKEN }}
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Update dashboards
+        env:
+          TB_GITHUB_TOKEN: ${{ secrets.TB_GITHUB_TOKEN }}
+          TB_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+        run: |
+          if [ "$TB_PUBLISH" = "true" ]; then
+            python scripts/update_dashboards.py --publish
+          else
+            python scripts/update_dashboards.py
+          fi
