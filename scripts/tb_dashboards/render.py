@@ -67,8 +67,11 @@ def format_article_date(value: datetime) -> str:
     return f"{local.day} {MONTHS_SHORT[local.month - 1]}. {local.year}"
 
 
-def _delta(value: int) -> str:
-    return f"+{value}" if value >= 0 else str(value)
+def _temperature(value: int, delta: int | None) -> str:
+    if delta is None:
+        return f"{value} °C (écart indisponible)"
+    formatted_delta = f"+{delta}" if delta >= 0 else str(delta)
+    return f"{value} °C (écart {formatted_delta} °)"
 
 
 def replace_main(shell: str, main: str, footer: str) -> str:
@@ -79,7 +82,7 @@ def replace_main(shell: str, main: str, footer: str) -> str:
     return shell[: navigation.end()] + main.strip("\n") + "\n" + footer.strip("\n") + "</div></body></html>\n"
 
 
-def render_weather(shell: str, data: WeatherData, now: datetime, source_url: str) -> str:
+def render_weather(shell: str, data: WeatherData, now: datetime, source_url: str, source_label: str = "Météo-France") -> str:
     moon = data.moon_phase
     if data.moonrise or data.moonset:
         details = []
@@ -94,14 +97,17 @@ def render_weather(shell: str, data: WeatherData, now: datetime, source_url: str
   <div class="card"><span class="{vigilance_class}">{escape(data.vigilance)}</span></div>
   <div class="card"><h2>Journée du {data.day.day} {MONTHS[data.day.month - 1]}</h2>
   <table>
-  <tr><th>Minimale du jour</th><td>{data.min_temp} °C (écart {_delta(data.min_delta)} °)</td></tr>
-  <tr><th>Maximale du jour</th><td>{data.max_temp} °C (écart {_delta(data.max_delta)} °)</td></tr>
+  <tr><th>Minimale du jour</th><td>{_temperature(data.min_temp, data.min_delta)}</td></tr>
+  <tr><th>Maximale du jour</th><td>{_temperature(data.max_temp, data.max_delta)}</td></tr>
   <tr><th>Précipitations (heure)</th><td>{escape(data.precipitation)}</td></tr>
   <tr><th>Lever du soleil</th><td>{escape(data.sunrise)}</td></tr>
   <tr><th>Coucher du soleil</th><td>{escape(data.sunset)}</td></tr>
   <tr><th>Lune</th><td>{escape(moon)}</td></tr>
   </table></div>"""
-    footer = f'  <p class="foot">Source : <a href="{escape(source_url, quote=True)}">Météo-France</a>. Prévisions détaillées sur le site source.</p>'
+    vigilance_link = ""
+    if source_label != "Météo-France":
+        vigilance_link = ' ; vigilance : <a href="https://meteofrance.com/previsions-meteo-france/brest/29200">Météo-France</a>'
+    footer = f'  <p class="foot">Source : <a href="{escape(source_url, quote=True)}">{escape(source_label)}</a>{vigilance_link}. Prévisions détaillées sur le site source.</p>'
     return replace_main(shell, main, footer)
 
 
@@ -122,7 +128,7 @@ def _big_tide_text(data: TideData) -> str:
     return f" Prochaines grandes marées : {period} (coef. {big_tide.coefficient})."
 
 
-def render_tides(shell: str, data: TideData, now: datetime, source_url: str) -> str:
+def render_tides(shell: str, data: TideData, now: datetime, source_url: str, source_label: str = "prédictions SHOM via cabaigne.net") -> str:
     rows: list[str] = []
     for day in data.days:
         events = " · ".join(
@@ -150,7 +156,10 @@ def render_tides(shell: str, data: TideData, now: datetime, source_url: str) -> 
   <p>Marées des 7 prochains jours à Brest (repère marine).</p>
   <table><tr><th>Jour</th><th>Marées</th><th>Coef.</th><th>Amplitude (20→120)</th></tr>{''.join(rows)}</table>
   <p class="meta">Régime actuel : {regime} (coefficient moyen {current_average:.0f}).{_big_tide_text(data)}</p>"""
-    footer = f'  <p class="foot">Source : prédictions SHOM via <a href="{escape(source_url, quote=True)}">cabaigne.net</a>. Ces données ne conviennent pas à la navigation.</p>'
+    license_link = ""
+    if "api-maree.fr" in source_url:
+        license_link = ' · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
+    footer = f'  <p class="foot">Source : <a href="{escape(source_url, quote=True)}">{escape(source_label)}</a>{license_link}. Ces données ne conviennent pas à la navigation.</p>'
     return replace_main(shell, main, footer)
 
 

@@ -4,13 +4,22 @@ import json
 import os
 import subprocess
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 
 from .models import Article, PageStatus, UpdateResult
 from .render import RenderError, format_timestamp, paris_now, render_news, render_tides, render_weather
-from .sources import HttpFetcher, SourceError, parse_feed, parse_tides, parse_weather, select_articles
+from .sources import (
+    HttpFetcher,
+    SourceError,
+    parse_feed,
+    parse_tide_extrema,
+    parse_tides,
+    parse_weather,
+    parse_weather_api,
+    select_articles,
+)
 
 
 class PublishError(RuntimeError):
@@ -65,6 +74,58 @@ class Updater:
             raise SourceError(" | ".join(details)) from error
         return selected, errors
 
+    def _weather(self, now: datetime) -> tuple[object, dict[str, str], list[str]]:
+        config = self.config["weather"]
+        today = paris_now(now).date()
+        try:
+            data = parse_weather(self.fetcher.get(str(config["url"])), today)
+            return data, {"label": "Météo-France", "url": str(config["source_url"])}, []
+        except SourceError as primary_error:
+            warnings = [f"HTML: {primary_error}"]
+            try:
+                content = self.fetcher.get(str(config["api_url"]))
+                astronomy_content = None
+                if config.get("astronomy_url"):
+                    try:
+                        astronomy_content = self.fetcher.get(str(config["astronomy_url"]))
+                    except SourceError as error:
+                        warnings.append(f"Astronomie: {error}")
+                data = parse_weather_api(content, now, astronomy_content)
+                source = {
+                    "label": str(config["api_label"]),
+                    "url": str(config["api_source_url"]),
+                }
+                return data, source, warnings
+            except SourceError as error:
+                warnings.append(f"API: {error}")
+                raise SourceError(" | ".join(warnings)) from error
+
+    def _tides(self, now: datetime) -> tuple[object, dict[str, str], list[str]]:
+        config = self.config["tides"]
+        today = paris_now(now).date()
+        try:
+            data = parse_tides(self.fetcher.get(str(config["url"])), today)
+            source = {
+                "label": "prédictions SHOM via cabaigne.net",
+                "url": str(config["source_url"]),
+            }
+            return data, source, []
+        except SourceError as primary_error:
+            warnings = [f"HTML: {primary_error}"]
+            try:
+                url = str(config["fallback_url"]).format(
+                    **{"from": today.isoformat(), "to": (today + timedelta(days=6)).isoformat()}
+                )
+                data = parse_tide_extrema(self.fetcher.get(url), today)
+                source = {
+                    "label": str(config["fallback_label"]),
+                    "url": str(config["fallback_source_url"]),
+                }
+                return data, source, warnings
+            except SourceError as error:
+                warnings.append(f"API: {error}")
+                raise SourceError(" | ".join(warnings)) from error
+
     def build_update(self, now: datetime) -> UpdateResult:
         result = UpdateResult()
         state_path = self.repo_root / str(self.config.get("state_file", ".tb-dashboards-state.json"))
@@ -74,7 +135,6 @@ class Updater:
             state = {"pages": {}}
         new_state = json.loads(json.dumps(state))
         new_state.setdefault("pages", {})
-        today = paris_now(now).date()
         pages = self.config.get("pages", {})
         for page, raw_config in pages.items():
             page_config = dict(raw_config)
@@ -83,13 +143,11 @@ class Updater:
             warnings: list[str] = []
             try:
                 if page == "meteo":
-                    weather_config = self.config["weather"]
-                    data: object = parse_weather(self.fetcher.get(str(weather_config["url"])), today)
-                    canonical = asdict(data)
+                    data, source, warnings = self._weather(now)
+                    canonical = {"data": asdict(data), "source": source}
                 elif page == "marees":
-                    tides_config = self.config["tides"]
-                    data = parse_tides(self.fetcher.get(str(tides_config["url"])), today)
-                    canonical = asdict(data)
+                    data, source, warnings = self._tides(now)
+                    canonical = {"data": asdict(data), "source": source}
                 else:
                     data, warnings = self._news(page, page_config, now)
                     canonical = [_article_data(article) for article in data]
@@ -100,9 +158,9 @@ class Updater:
                     continue
                 shell = path.read_text(encoding="utf-8")
                 if page == "meteo":
-                    rendered = render_weather(shell, data, now, str(self.config["weather"]["source_url"]))
+                    rendered = render_weather(shell, data, now, source["url"], source["label"])
                 elif page == "marees":
-                    rendered = render_tides(shell, data, now, str(self.config["tides"]["source_url"]))
+                    rendered = render_tides(shell, data, now, source["url"], source["label"])
                 else:
                     rendered = render_news(shell, data, page, page_config, now)
                 changes_key = filename
@@ -115,7 +173,7 @@ class Updater:
                 if warnings:
                     message += " ; " + " | ".join(warnings)
                 result.statuses.append(PageStatus(page, "updated", message))
-            except (SourceError, RenderError, TypeError, ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+            except (SourceError, RenderError, AttributeError, TypeError, ValueError, KeyError, OSError, json.JSONDecodeError) as error:
                 result.statuses.append(PageStatus(page, "error", str(error)))
         if any(status.status == "updated" for status in result.statuses):
             result.changes[str(self.config.get("state_file", ".tb-dashboards-state.json"))] = (

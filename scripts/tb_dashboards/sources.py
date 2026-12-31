@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -7,6 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -161,6 +163,108 @@ def parse_weather(content: bytes, day: date) -> WeatherData:
     )
 
 
+def _json_payload(content: bytes) -> dict[str, object]:
+    try:
+        payload = json.loads(content)
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise SourceError(f"Réponse JSON invalide: {error}") from error
+    if not isinstance(payload, dict):
+        raise SourceError("Réponse JSON inattendue")
+    return payload
+
+
+def _daily_value(payload: dict[str, object], key: str, day: date, required: bool = True) -> object:
+    daily = payload.get("daily", {})
+    times = daily.get("time", []) if isinstance(daily, dict) else []
+    values = daily.get(key, []) if isinstance(daily, dict) else []
+    try:
+        index = times.index(day.isoformat())
+        value = values[index]
+    except (ValueError, IndexError):
+        value = None
+    if value is None and required:
+        raise SourceError(f"Valeur API absente pour {key} le {day}")
+    return value
+
+
+def _api_time(value: object, label: str) -> str:
+    if not isinstance(value, str):
+        raise SourceError(f"Horaire API absent pour {label}")
+    try:
+        return datetime.fromisoformat(value).strftime("%Hh%M")
+    except ValueError as error:
+        raise SourceError(f"Horaire API invalide pour {label}: {value}") from error
+
+
+def _moon_phase(value: object) -> str:
+    if not isinstance(value, (int, float)):
+        return "Phase lunaire indisponible"
+    phases = [
+        "Nouvelle Lune",
+        "Premier Croissant",
+        "Premier Quartier",
+        "Gibbeuse croissante",
+        "Pleine Lune",
+        "Gibbeuse décroissante",
+        "Dernier Quartier",
+        "Dernier Croissant",
+    ]
+    index = int((float(value) + 0.0625) // 0.125) % len(phases)
+    return phases[index]
+
+
+def parse_weather_api(content: bytes, now: datetime, astronomy_content: bytes | None = None) -> WeatherData:
+    payload = _json_payload(content)
+    local_now = now.astimezone(ZoneInfo("Europe/Paris"))
+    day = local_now.date()
+    min_temp = _daily_value(payload, "temperature_2m_min", day)
+    max_temp = _daily_value(payload, "temperature_2m_max", day)
+    sunrise = _daily_value(payload, "sunrise", day)
+    sunset = _daily_value(payload, "sunset", day)
+    if not isinstance(min_temp, (int, float)) or not isinstance(max_temp, (int, float)):
+        raise SourceError("Températures API invalides")
+    hourly = payload.get("hourly", {})
+    times = hourly.get("time", []) if isinstance(hourly, dict) else []
+    values = hourly.get("precipitation", []) if isinstance(hourly, dict) else []
+    target = local_now.replace(minute=0, second=0, microsecond=0, tzinfo=None)
+    precipitation: object = None
+    for time_value, value in zip(times, values):
+        if datetime.fromisoformat(time_value) == target:
+            precipitation = value
+            break
+    if not isinstance(precipitation, (int, float)):
+        raise SourceError("Précipitation horaire API absente")
+    precipitation_text = (
+        "Pas de précipitations"
+        if float(precipitation) == 0
+        else f"{float(precipitation):.1f} mm dans l’heure".replace(".", ",")
+    )
+    moon_phase = "Phase lunaire indisponible"
+    moonrise: str | None = None
+    moonset: str | None = None
+    if astronomy_content:
+        astronomy = _json_payload(astronomy_content)
+        moon_phase = _moon_phase(_daily_value(astronomy, "moon_phase", day, required=False))
+        moonrise_value = _daily_value(astronomy, "moonrise", day, required=False)
+        moonset_value = _daily_value(astronomy, "moonset", day, required=False)
+        moonrise = _api_time(moonrise_value, "lever de lune") if moonrise_value else None
+        moonset = _api_time(moonset_value, "coucher de lune") if moonset_value else None
+    return WeatherData(
+        vigilance="Vigilance : consultez Météo-France (flux officiel non disponible)",
+        precipitation=precipitation_text,
+        min_temp=round(min_temp),
+        min_delta=None,
+        max_temp=round(max_temp),
+        max_delta=None,
+        sunrise=_api_time(sunrise, "lever du soleil"),
+        sunset=_api_time(sunset, "coucher du soleil"),
+        moon_phase=moon_phase,
+        moonrise=moonrise,
+        moonset=moonset,
+        day=day,
+    )
+
+
 def parse_french_date(value: str, today: date) -> date:
     normalized = normalize_text(value).lower().replace("1er", "1")
     match = re.search(r"(\d{1,2})\s+([a-zà-ÿ]+)\.?(?:\s+(\d{4}))?", normalized)
@@ -266,6 +370,49 @@ def parse_tides(content: bytes, today: date) -> TideData:
         tide_days.append(TideDay(day=day, events=events))
     full_text = normalize_text(soup.get_text(" ", strip=True))
     return TideData(days=tuple(tide_days), next_big_tide=_next_big_tide(full_text, today))
+
+
+def parse_tide_extrema(content: bytes, today: date) -> TideData:
+    payload = _json_payload(content)
+    if payload.get("site_id") != "brest":
+        raise SourceError("La réponse de marée ne concerne pas Brest")
+    days: list[TideDay] = []
+    for entry in payload.get("data", []):
+        try:
+            day = date.fromisoformat(str(entry["date"]))
+        except (KeyError, ValueError) as error:
+            raise SourceError("Date de marée API invalide") from error
+        if day < today or day > today + timedelta(days=6):
+            continue
+        events: list[TideEvent] = []
+        for item in entry.get("extrema", []):
+            kind = str(item.get("type", ""))
+            time_value = str(item.get("time", ""))
+            if kind not in {"PM", "BM"} or not re.match(r"^\d{2}:\d{2}$", time_value):
+                raise SourceError(f"Extremum de marée invalide pour {day}")
+            try:
+                height = float(item["height"])
+            except (KeyError, TypeError, ValueError) as error:
+                raise SourceError(f"Hauteur de marée invalide pour {day}") from error
+            coefficient = item.get("coef")
+            if not 0 <= height <= 20 or coefficient is not None and not 20 <= int(coefficient) <= 120:
+                raise SourceError(f"Valeur de marée hors limites pour {day}")
+            events.append(
+                TideEvent(
+                    time=time_value,
+                    kind=kind,
+                    height=height,
+                    coefficient=int(coefficient) if coefficient is not None else None,
+                )
+            )
+        events.sort(key=lambda event: event.time)
+        if not events or not any(event.coefficient is not None for event in events):
+            raise SourceError(f"Marées ou coefficients API incomplets pour {day}")
+        days.append(TideDay(day=day, events=tuple(events)))
+    days.sort(key=lambda item: item.day)
+    if len(days) != 7 or days[0].day != today or days[-1].day != today + timedelta(days=6):
+        raise SourceError(f"Sept jours de marées API requis, {len(days)} trouvés")
+    return TideData(days=tuple(days), next_big_tide=None)
 
 
 def _local_name(tag: str) -> str:

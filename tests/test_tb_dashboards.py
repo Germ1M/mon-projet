@@ -17,8 +17,10 @@ from tb_dashboards.sources import (
     SourceError,
     keyword_matches,
     parse_feed,
+    parse_tide_extrema,
     parse_tides,
     parse_weather,
+    parse_weather_api,
     select_articles,
     validate_https_url,
 )
@@ -36,7 +38,11 @@ def fixture(name: str) -> bytes:
 def test_config() -> dict[str, object]:
     config = json.loads((ROOT / "config" / "dashboards.json").read_text(encoding="utf-8"))
     config["weather"]["url"] = "https://sources.test/weather"
+    config["weather"]["api_url"] = "https://sources.test/weather-api"
+    config["weather"]["astronomy_url"] = "https://sources.test/astronomy"
+    config["weather"]["api_label"] = "Open-Meteo test"
     config["tides"]["url"] = "https://sources.test/tides"
+    config["tides"]["fallback_url"] = "https://sources.test/tides-api?from={from}&to={to}"
     for page in ("presse-crypto", "presse-navale", "presse-defense"):
         config["pages"][page]["feeds"] = [
             {
@@ -52,7 +58,10 @@ class FakeFetcher:
     def __init__(self) -> None:
         self.mapping = {
             "https://sources.test/weather": fixture("weather.html"),
+            "https://sources.test/weather-api": fixture("weather-api.json"),
+            "https://sources.test/astronomy": fixture("astronomy.json"),
             "https://sources.test/tides": fixture("tides.html"),
+            "https://sources.test/tides-api?from=2026-12-31&to=2027-01-06": fixture("tides-api.json"),
             "https://sources.test/presse-crypto": fixture("crypto.xml"),
             "https://sources.test/presse-navale": fixture("naval.xml"),
             "https://sources.test/presse-defense": fixture("defense.xml"),
@@ -75,6 +84,23 @@ class SourceTests(unittest.TestCase):
         self.assertEqual((data.sunrise, data.sunset), ("09h10", "17h33"))
         self.assertEqual(data.moon_phase, "Dernier Quartier")
         self.assertEqual((data.moonrise, data.moonset), ("01h49", "12h52"))
+
+    def test_weather_api_parser(self) -> None:
+        data = parse_weather_api(fixture("weather-api.json"), NOW, fixture("astronomy.json"))
+        self.assertEqual((data.min_temp, data.max_temp), (6, 13))
+        self.assertIsNone(data.min_delta)
+        self.assertIsNone(data.max_delta)
+        self.assertEqual(data.precipitation, "0,2 mm dans l’heure")
+        self.assertEqual((data.sunrise, data.sunset), ("09h10", "17h33"))
+        self.assertEqual(data.moon_phase, "Dernier Quartier")
+        self.assertEqual((data.moonrise, data.moonset), ("01h49", "12h52"))
+
+    def test_tide_api_parser(self) -> None:
+        data = parse_tide_extrema(fixture("tides-api.json"), TODAY)
+        self.assertEqual(len(data.days), 7)
+        self.assertEqual(data.days[0].events[0].height, 2.416)
+        self.assertEqual(data.days[0].coefficients, (55, 51))
+        self.assertEqual(data.days[-1].day, date(2027, 1, 6))
 
     def test_weather_parser_rejects_missing_values(self) -> None:
         with self.assertRaises(SourceError):
@@ -128,7 +154,10 @@ class SourceTests(unittest.TestCase):
     def test_configuration_uses_https_sources(self) -> None:
         config = test_config()
         validate_https_url(config["weather"]["url"])
+        validate_https_url(config["weather"]["api_url"])
+        validate_https_url(config["weather"]["astronomy_url"])
         validate_https_url(config["tides"]["url"])
+        validate_https_url(config["tides"]["fallback_url"])
         for page in config["pages"].values():
             for feed in page.get("feeds", []):
                 validate_https_url(feed["url"])
@@ -214,6 +243,16 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual(result.error_count, 1)
         self.assertNotIn("presse-crypto.html", result.changes)
         self.assertEqual(sum(status.status == "updated" for status in result.statuses), 4)
+
+    def test_api_fallbacks(self) -> None:
+        self.fetcher.failures.update({"https://sources.test/weather", "https://sources.test/tides"})
+        result = self.updater().build_update(NOW)
+        self.assertEqual(result.error_count, 0)
+        self.assertIn("Open-Meteo test", result.changes["meteo.html"])
+        self.assertIn("écart indisponible", result.changes["meteo.html"])
+        self.assertIn("api-maree.fr", result.changes["marees.html"])
+        self.assertIn("coefficients estimés", result.changes["marees.html"])
+        self.assertIn("CC BY 4.0", result.changes["marees.html"])
 
     def test_private_markers_are_absent(self) -> None:
         result = self.updater().build_update(NOW)

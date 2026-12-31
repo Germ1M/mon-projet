@@ -8,12 +8,14 @@ Le workflow `.github/workflows/tb-dashboards.yml` utilise le cron `0 */4 * * *` 
 
 À chaque exécution, les scripts :
 
-1. lisent Météo-France et les prédictions SHOM via cabaigne.net ;
+1. lisent Météo-France et cabaigne.net, avec des replis JSON Open-Meteo et api-maree.fr ;
 2. lisent les flux RSS francophones configurés dans `config/dashboards.json` ;
 3. valident les données, les dates et les liens HTTPS ;
 4. régénèrent uniquement les zones de contenu des pages, en conservant le CSS et la navigation ;
 5. conservent la dernière version valide si une source échoue ;
 6. ne commitent que les données réellement modifiées.
+
+Lorsque les pages HTML chargent leurs valeurs en JavaScript, les API documentées prennent le relais. La vigilance officielle indisponible est signalée avec un lien vers Météo-France, sans valeur inventée. Les coefficients fournis par api-maree.fr sont présentés comme estimés, avec attribution IFREMER / PREVIMER / REFMAR et licence CC BY 4.0.
 
 L’état de `.tb-dashboards-state.json` évite les commits lorsque les données n’ont pas changé. Les résumés d’actualité sont extractifs : aucune IA, aucune clé API Mistral et aucune traduction automatique ne sont utilisées.
 

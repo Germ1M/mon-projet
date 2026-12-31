@@ -9,9 +9,9 @@ class WeatherData:
     vigilance: str
     precipitation: str
     min_temp: int
-    min_delta: int
+    min_delta: int | None
     max_temp: int
-    max_delta: int
+    max_delta: int | None
     sunrise: str
     sunset: str
     moon_phase: str
