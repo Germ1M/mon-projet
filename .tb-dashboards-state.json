@@ -5,16 +5,16 @@
       "updated_at": "2027-01-01T02:10:27.865424+01:00"
     },
     "meteo": {
-      "hash": "700eac930bcda1ee464a57bd567521a91f59dc7b933a3f829ed688d38df272e4",
-      "updated_at": "2027-01-01T02:10:27.865424+01:00"
+      "hash": "f038b79e48e237fcd99103b7cac93939d00e61154ebcf136e71a117319a9e1ba",
+      "updated_at": "2027-01-01T13:07:21.207516+01:00"
     },
     "presse-crypto": {
-      "hash": "ba8fc71af2aa15c79a4e7bd5e51c9aef1ad4cdccb31203006f263ddfdcb08653",
-      "updated_at": "2026-12-31T18:03:06.703345+01:00"
+      "hash": "382cd020d4ceb3a3080a363fa59a82a146f1d17cd7183e0a5c71b236af1ef4cf",
+      "updated_at": "2027-01-01T13:07:21.207516+01:00"
     },
     "presse-defense": {
-      "hash": "034079b700395544e47439448357c6a83bd7cafada3d32f0529f4c67bb0d79aa",
-      "updated_at": "2027-01-01T02:10:27.865424+01:00"
+      "hash": "7d736552a7102776fe5795f62cf231daa42a9d34699227ebdbae2bd06d7a42a8",
+      "updated_at": "2027-01-01T13:07:21.207516+01:00"
     },
     "presse-navale": {
       "hash": "670c23f2ce958b0ea4fc13d5c272c9eae1a6bdc0e08799b1d845db8c4e926cd5",
