@@ -1,24 +1,24 @@
 {
   "pages": {
     "marees": {
-      "hash": "f3956ecee9185ff9541871f851d13481410cf8c3c4349844952063659b563d55",
-      "updated_at": "2026-12-31T18:03:06.703345+01:00"
+      "hash": "23df3c72f81de09704c9b5850c602ced4cff9bd67a41d8084cfed05928623d15",
+      "updated_at": "2027-01-01T02:10:27.865424+01:00"
     },
     "meteo": {
-      "hash": "934ed37a55ebc867eb35f3dee19e31a84d3228ad5134647de34ed94a2743cd09",
-      "updated_at": "2026-12-31T18:03:06.703345+01:00"
+      "hash": "700eac930bcda1ee464a57bd567521a91f59dc7b933a3f829ed688d38df272e4",
+      "updated_at": "2027-01-01T02:10:27.865424+01:00"
     },
     "presse-crypto": {
       "hash": "ba8fc71af2aa15c79a4e7bd5e51c9aef1ad4cdccb31203006f263ddfdcb08653",
       "updated_at": "2026-12-31T18:03:06.703345+01:00"
     },
     "presse-defense": {
-      "hash": "88c2647814fffcb103e1379ff0d29944d24450a5450004782ccd3101152bbee4",
-      "updated_at": "2026-12-31T18:03:06.703345+01:00"
+      "hash": "034079b700395544e47439448357c6a83bd7cafada3d32f0529f4c67bb0d79aa",
+      "updated_at": "2027-01-01T02:10:27.865424+01:00"
     },
     "presse-navale": {
-      "hash": "6a140191b7ba63ef4d4093a1776e7c68d5dfe95cf292c98c600dedb950d6da63",
-      "updated_at": "2026-12-31T18:03:06.703345+01:00"
+      "hash": "670c23f2ce958b0ea4fc13d5c272c9eae1a6bdc0e08799b1d845db8c4e926cd5",
+      "updated_at": "2027-01-01T02:10:27.865424+01:00"
     }
   }
 }
