@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎓 Révision Nazisme – Clotilde</title>
+<style>
+  :root { --violet:#7c3aed; --bg:#f4f4fb; --card:#ffffff; --text:#1e293b; --muted:#64748b; --radius:14px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 18px 16px 60px; }
+  header h1 { font-size: 26px; }
+  header p { color: var(--muted); font-size: 14px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #e9e9f5; border-radius: 12px; padding: 6px; margin: 16px 0; position: sticky; top: 8px; z-index: 10; }
+  .tab { border: none; background: transparent; padding: 10px 6px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tab.active { background: #fff; color: var(--violet); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 5px rgba(30,41,59,.07); border: 1px solid #ececf4; }
+  .card.highlight { border-left: 5px solid var(--violet); }
+  .card.clickable { cursor: pointer; transition: border-color .15s; }
+  .card.clickable:hover { border-color: var(--violet); }
+  .card-title { font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+  .sub-title { font-weight: 700; font-size: 14px; margin-top: 10px; color: var(--violet); }
+  .muted { color: var(--muted); } .small { font-size: 12.5px; } .center { text-align: center; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .row.between { justify-content: space-between; }
+  .btn { border: 1px solid #d6d6e4; background: #fff; color: var(--text); padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .btn:hover { border-color: var(--violet); }
+  .btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .btn.ghost { border: none; background: transparent; color: var(--muted); padding-left: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { border: 1px solid #d6d6e4; background: #fff; border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; color: var(--text); }
+  .chip.active { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .field { margin: 12px 0; } .field label { font-size: 13px; font-weight: 700; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .progress { height: 8px; background: #e9e9f5; border-radius: 99px; overflow: hidden; margin: 10px 0; }
+  .progress.big { height: 14px; }
+  .progress-bar { height: 100%; background: var(--violet); border-radius: 99px; transition: width .3s; }
+  .q-text { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+  .options { display: grid; gap: 8px; }
+  .opt { text-align: left; border: 1.5px solid #d6d6e4; background: #fff; border-radius: 10px; padding: 11px 14px; font-size: 14.5px; cursor: pointer; }
+  .opt:hover:not(:disabled) { border-color: var(--violet); }
+  .opt.good { border-color: #16a34a; background: #f0fdf4; }
+  .opt.bad { border-color: #ef4444; background: #fef2f2; }
+  textarea { width: 100%; border: 1.5px solid #d6d6e4; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; resize: vertical; margin-bottom: 8px; }
+  textarea:focus { outline: none; border-color: var(--violet); }
+  .correction { background: #f8f8fd; border: 1px solid #e4e4f0; border-left: 4px solid var(--violet); border-radius: 10px; padding: 12px 14px; margin: 12px 0; font-size: 14px; }
+  .correction-title { font-weight: 700; margin-bottom: 6px; }
+  .keywords { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .kw { background: #ede9fe; color: #5b21b6; font-size: 12px; border-radius: 6px; padding: 3px 8px; }
+  .selfbox { margin-top: 8px; }
+  .bigscore { font-size: 42px; font-weight: 800; text-align: center; }
+  .encourage { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #065f46; margin: 12px 0; }
+  .hint { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; color: #92400e; margin: 8px 0 14px; }
+  .warn { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #92400e; margin: 8px 0; }
+  .ok { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #065f46; margin: 8px 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid #ececf4; border-radius: var(--radius); padding: 14px 16px; box-shadow: 0 1px 5px rgba(30,41,59,.07); }
+  .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .stat-value { font-size: 30px; font-weight: 800; margin-top: 2px; }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+  .cal { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 6px; }
+  .cell { width: 20px; height: 20px; border-radius: 5px; background: #e2e8f0; }
+  .cell.on { background: var(--violet); }
+  .chart { width: 100%; height: auto; }
+  .barrow { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .barlabel { width: 46px; font-size: 13px; font-weight: 700; }
+  .bartrack { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .barfill { height: 14px; border-radius: 4px; min-width: 2px; }
+  .barval { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .worst { font-size: 13.5px; border: 1px solid #ececf4; border-radius: 8px; padding: 7px 10px; margin: 6px 0; }
+  .misscount { color: #dc2626; font-size: 12px; white-space: nowrap; }
+  .hist { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; border-bottom: 1px solid #f1f1f6; padding: 6px 2px; }
+  .histb { background: #ede9fe; color: #5b21b6; }
+  @media (max-width: 600px) { .bigscore { font-size: 34px; } header h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎓 Révision Nazisme</h1>
+    <p>Interrogation de Clotilde · d'après les fiches du dossier « Histoire – Nazisme » · sélection renouvelée chaque jour 🌟</p>
+  </header>
+  <nav class="tabs">
+    <button class="tab active" data-tab="quiz">🎯 Interrogation</button>
+    <button class="tab" data-tab="sujets">✍️ Sujets de réflexion</button>
+    <button class="tab" data-tab="stats">📈 Progrès & assiduité</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<script>
+// ------------------------------------------------------------------
+// Banque de questions générée depuis les fiches du dossier
+// "Histoire - Nazisme" (Google Drive, Clotilde Millischer).
+// Régénérable : demandez à Vibe de relire le dossier Drive quand une
+// fiche est ajoutée ou supprimée, puis de mettre à jour ce fichier.
+// ------------------------------------------------------------------
+
+const BANK = {
+  generatedOn: "2027-01-02",
+  fiches: [
+    "PARTIE 2 A - La Gleichschaltung et le lancement des politiques nazies, janvier 1933 - ete 1934",
+    "PARTIE 2 B - L'enracinement du regime et les impasses de la politique d'autarcie, ete 1934 - novembre 1937",
+    "PARTIE 2 C - La radicalisation du regime et la fuite en avant vers la guerre, novembre 1937 - septembre 1939",
+    "PARTIE 3 A - La promesse de l'Est et les succes initiaux, septembre 1939 - juin 1941",
+    "PARTIE 3 B - La conquete du Lebensraum et la cristallisation du genocide, 1941 - 1943",
+  ],
+  themes: {
+    P2A: { label: "P2A – Gleichschaltung (1933-1934)", short: "P2A", color: "#7c3aed" },
+    P2B: { label: "P2B – Enracinement & autarcie (1934-1937)", short: "P2B", color: "#2563eb" },
+    P2C: { label: "P2C – Radicalisation & fuite en avant (1937-1939)", short: "P2C", color: "#dc2626" },
+    P3A: { label: "P3A – La promesse de l'Est (1939-1941)", short: "P3A", color: "#ea580c" },
+    P3B: { label: "P3B – Lebensraum & génocide (1941-1943)", short: "P3B", color: "#16a34a" },
+  },
+  questions: [
+    // ---- P2A
+    { id: "q1", theme: "P2A", type: "qcm", kind: "date",
+      question: "🗓️ Quand a lieu l'incendie du Reichstag, prétexte à la suspension des libertés fondamentales ?",
+      options: ["30 janvier 1933", "27 février 1933", "5 mars 1933", "21 mars 1933"],
+      answer: 1,
+      explanation: "27 février 1933. Il sert de prétexte au Décret pour la protection du peuple et de l'État : arrestations sans contrôle judiciaire, répression des communistes. Le 30 janvier 1933, c'est la nomination d'Hitler comme chancelier ; le 21 mars, la « journée de Potsdam »." },
+    { id: "q2", theme: "P2A", type: "qcm", kind: "date",
+      question: "🗳️ Quand le NSDAP devient-il légalement parti unique ?",
+      options: ["1er mai 1933", "14 juillet 1933", "22 mars 1933", "2 août 1934"],
+      answer: 1,
+      explanation: "14 juillet 1933, par la loi proclamant le NSDAP parti unique. Dachau ouvre le 22 mars 1933 ; le 1er mai 1933, les adhésions sont gelées face à l'afflux d'opportunistes." },
+    { id: "q3", theme: "P2A", type: "open", kind: "notion",
+      question: "⚙️ Définissez la Gleichschaltung et donnez son sens profond.",
+      corrige: "Terme emprunté au vocabulaire électrotechnique (« synchronisation »). Il désigne l'alignement simultané du parti nazi sur l'ensemble de l'appareil d'État et sur tout le corps social allemand. Sens profond : la dictature ne repose pas que sur la terreur, elle s'articule avec la complicité des élites conservatrices (qui croient pouvoir « apprivoiser » Hitler) et une auto-mise au pas d'une partie de la société.",
+      keywords: ["synchronisation", "alignement", "appareil d'État", "corps social", "élites conservatrices", "auto-mise au pas"] },
+    { id: "q4", theme: "P2A", type: "qcm", kind: "date",
+      question: "🔪 Quand se déroule la Nuit des longs couteaux ?",
+      options: ["17 juin 1934", "30 juin – 2 juillet 1934", "2 août 1934", "19 août 1934"],
+      answer: 1,
+      explanation: "30 juin – 2 juillet 1934 : purge de la direction de la SA (Röhm) exécutée par la SS, au moins 85 morts. Le 17 juin, c'est le discours critique de von Papen ; le 2 août, mort d'Hindenburg ; le 19 août, plébiscite." },
+    { id: "q5", theme: "P2A", type: "open", kind: "citation",
+      question: "🌾 Quelle loi du 29 septembre 1933 illustre l'idéologie du « Sang et Sol » ? Présentez-la.",
+      corrige: "La loi sur les fermes héréditaires (29 septembre 1933), sous l'impulsion de Richard Walther Darré : les exploitations deviennent inaliénables, transmises par héritage, et le titre de paysan est réservé aux seuls « Aryens » prouvant leur ascendance depuis 1800. Elle complète la Corporation alimentaire du Reich (13 septembre 1933) qui fixe prix et production.",
+      keywords: ["fermes héréditaires", "Darré", "inaliénables", "Aryens", "1800", "Corporation alimentaire"] },
+    { id: "q6", theme: "P2A", type: "qcm", kind: "notion",
+      question: "💰 Combien le régime engage-t-il pour le réarmement contre 1 pour l'emploi (bons MEFO) ?",
+      options: ["10 fois plus", "20 fois plus", "35 fois plus", "50 fois plus"],
+      answer: 2,
+      explanation: "35 milliards de reichsmarks sur 8 ans, soit 35 fois plus que pour l'emploi, financés à crédit via une société écran (bons MEFO), à rembourser par les futures spoliations et conquêtes. D'où le dilemme « canons ou beurre »." },
+    // ---- P2B
+    { id: "q7", theme: "P2B", type: "qcm", kind: "date",
+      question: "🗳️ Quel plébiscite de 1935 donne 90,7 % de voix pour le rattachement à l'Allemagne ?",
+      options: ["Le plébiscite de la Sarre (13 janvier 1935)", "Le plébiscite du 19 août 1934", "Le plébiscite du 12 novembre 1933", "Le référendum autrichien de mars 1938"],
+      answer: 0,
+      explanation: "La Sarre, 13 janvier 1935. Ce triomphe précède le dévoilement du réarmement et le rétablissement du service militaire obligatoire en mars 1935." },
+    { id: "q8", theme: "P2B", type: "open", kind: "notion",
+      question: "⚖️ Citez les trois lois de Nuremberg (septembre 1935) et leur contenu.",
+      corrige: "1. La loi sur le drapeau : la croix gammée devient l'emblème national. 2. La loi sur la citoyenneté du Reich : droits civiques réservés aux individus « de sang allemand », distinction citoyens du Reich / ressortissants de l'État. 3. La loi pour la protection du sang et de l'honneur allemand : interdiction des mariages et relations sexuelles entre Juifs et Allemands. Le décret du 14 novembre 1935 fixe les critères généalogiques (Volljude, Mischlinge).",
+      keywords: ["drapeau", "citoyenneté", "sang et de l'honneur", "de sang allemand", "mariages", "Mischlinge"] },
+    { id: "q9", theme: "P2B", type: "qcm", kind: "date",
+      question: "🪖 Quand Hitler fait-il remilitariser la Rhénanie ?",
+      options: ["13 janvier 1935", "7 mars 1936", "18 octobre 1936", "12 novembre 1938"],
+      answer: 1,
+      explanation: "7 mars 1936, prenant prétexte de la ratification du pacte franco-soviétique. Coup de bluff réussi face à l'inaction franco-britannique." },
+    { id: "q10", theme: "P2B", type: "open", kind: "notion",
+      question: "🧭 Expliquez l'expression « working towards the Führer » et ce qu'elle révèle du régime.",
+      corrige: "Formule d'un fonctionnaire nazi reprise par l'historiographie : dans le « non-État » polycratique, Hitler donne des directives vagues et les acteurs rivaux anticipent ce qu'il veut, surenchérissant les uns sur les autres. Cela alimente une radicalisation cumulative : la polycratie (cartel de pouvoirs concurrents) n'affaiblit pas la dictature, elle nourrit sa dynamique. Exemple : seulement 6 réunions du conseil des ministres en 1937, agences ad hoc qui court-circuitent l'administration.",
+      keywords: ["directives vagues", "anticiper", "polycratique", "radicalisation cumulative", "surenchère"] },
+    { id: "q11", theme: "P2B", type: "qcm", kind: "notion",
+      question: "🏗️ Qui est nommé à la tête du Plan de Quatre Ans le 18 octobre 1936 ?",
+      options: ["Hjalmar Schacht", "Hermann Göring", "Heinrich Himmler", "Albert Speer"],
+      answer: 1,
+      explanation: "Hermann Göring. Le plan absorbe un quart des investissements allemands entre 1936 et 1940 : « des canons plutôt que du beurre ». Schacht, ministre de l'Économie du Nouveau Plan, dénoncera les violences antisémites en août 1935." },
+    { id: "q12", theme: "P2B", type: "qcm", kind: "citation",
+      question: "⛪ Quelle encyclique de mars 1937 condamne les violations du Concordat et l'idolâtrie de la race ?",
+      options: ["Mit brennender Sorge (Pie XI)", "Rerum novarum", "Quadragesimo anno", "Divini redemptoris"],
+      answer: 0,
+      explanation: "Mit brennender Sorge (« Avec une brûlante inquiétude »), rédigée en allemand, lue en chaire le dimanche des Rameaux. Position prudente : défense des catholiques, pas de dénonciation explicite des persécutions antisémites." },
+    // ---- P2C
+    { id: "q13", theme: "P2C", type: "qcm", kind: "date",
+      question: "🇦🇹 Quand a lieu l'Anschluss ?",
+      options: ["5 mars 1938", "11 mars 1938", "13 mars 1938", "29 septembre 1938"],
+      answer: 2,
+      explanation: "Démission forcée du chancelier autrichien le 11 mars, loi de réunification promulguée le 13 mars 1938. Suivi d'une flambée antisémite (« fêtes de frottage ») et d'une crise majeure des réfugiés (seule la République dominicaine en accepte). Munich, c'est le 29 septembre 1938." },
+    { id: "q14", theme: "P2C", type: "qcm", kind: "citation",
+      question: "🗣️ À qui attribue-t-on la formule « Quels cons » à propos des accords de Munich ?",
+      options: ["Chamberlain", "Daladier", "Mussolini", "Pétain"],
+      answer: 1,
+      explanation: "Daladier, à son retour de Munich où la conférence du 29 septembre 1938 attribue les Sudètes à l'Allemagne. La crise sociétale en France illustre la psychose de guerre." },
+    { id: "q15", theme: "P2C", type: "open", kind: "citation",
+      question: "🔮 Restituez la citation clé du « discours de la prophétie » (30 janvier 1939) et présentez les deux lectures historiennes.",
+      corrige: "« Si la juiverie financière internationale, hors d'Europe et en Europe, réussissait à précipiter encore une fois les peuples dans une guerre mondiale, alors la conséquence n'en serait pas la bolchévisation de la terre et la victoire de la juiverie, mais l'anéantissement de la race juive en Europe. » Lecture intentionnaliste : preuve d'un projet génocidaire déjà conçu chez Hitler. Lecture fonctionnaliste / cumulative : en janvier 1939 le génocide par centres d'extermination n'est pas planifié, la politique vise encore l'expulsion et l'émigration forcée.",
+      keywords: ["anéantissement de la race juive en Europe", "intentionnaliste", "fonctionnaliste", "émigration forcée", "Reichstag"] },
+    { id: "q16", theme: "P2C", type: "qcm", kind: "date",
+      question: "🤝 Que prévoit le protocole secret du pacte germano-soviétique (23 août 1939) ?",
+      options: ["Une alliance militaire complète", "Le partage de l'Europe orientale en zones d'influence (Pologne partagée le long du Narev, de la Vistule et du San)", "La neutralité de l'URSS seulement", "La livraison d'armes soviétiques uniquement"],
+      answer: 1,
+      explanation: "Traité public de non-agression (10 ans) + protocole secret : Finlande, Estonie, Lettonie, Bessarabie côté soviétique, partage de la Pologne le long du Narev, de la Vistule et du San. Volet économique : l'URSS livre pétrole, manganèse, céréales (accord du 19 août 1939)." },
+    { id: "q17", theme: "P2C", type: "qcm", kind: "date",
+      question: "🧱 Quand a lieu la Nuit de Cristal ?",
+      options: ["7 novembre 1938", "9-10 novembre 1938", "27-28 octobre 1938", "30 janvier 1939"],
+      answer: 1,
+      explanation: "9-10 novembre 1938, déclenchée par la mort d'Ernst vom Rath (attentat d'Herschel Grynszpan le 7 novembre, mort le 9). Suivie d'expropriation systématique, marqueurs « Israël » / « Sara » sur les prénoms (la fiche écrit « Zara », à vérifier avec ton professeur). Le 30 janvier 1939, c'est le discours de la prophétie." },
+    { id: "q18", theme: "P2C", type: "open", kind: "notion",
+      question: "🚫 Quels sont les trois volets de la radicalisation des violences entre 1933 et 1939 étudiés dans la fiche ?",
+      corrige: "1. Stérilisation contrainte et eugénisme : loi du 14 juillet 1933, 200 000 à 350 000 personnes stérilisées de force au nom de la Rassenhygiene. 2. Répression des « asociaux » : arrestations, fichage, internement des marginaux et des Roms/Sintis, boucs émissaires. 3. Persécution des Juifs : trois niveaux (violences locales des SA, législation d'État comme Nuremberg, émigration forcée), radicalisation cumulative avec l'aryanisation, la Polenaktion et la Nuit de Cristal.",
+      keywords: ["stérilisation", "14 juillet 1933", "asociaux", "aryanisation", "Nuit de Cristal", "émigration forcée"] },
+    // ---- P3A
+    { id: "q19", theme: "P3A", type: "qcm", kind: "date",
+      question: "🚩 Quand l'URSS envahit-elle l'Est de la Pologne ?",
+      options: ["1er septembre 1939", "3 septembre 1939", "17 septembre 1939", "27 septembre 1939"],
+      answer: 2,
+      explanation: "17 septembre 1939, conformément aux clauses secrètes du pacte. Varsovie capitule le 27, partage germano-soviétique le 29 : campagne de cinq semaines." },
+    { id: "q20", theme: "P3A", type: "qcm", kind: "notion",
+      question: "🏥 Pourquoi l'Aktion T4 est-elle appelée le « laboratoire de la Shoah » ?",
+      options: ["Parce qu'elle a été planifiée par les Einsatzgruppen", "Parce qu'elle met au point les techniques de gazage avec des agents transférés ensuite vers les centres de mise à mort", "Parce qu'elle a eu lieu à Auschwitz", "Parce qu'elle visait les Juifs d'Allemagne"],
+      answer: 1,
+      explanation: "T4 (Tiergartenstraße 4) : programme clandestin d'extermination des personnes handicapées (environ 200 000 assassinats, 6 centres de mise à mort, autorisation d'Hitler antidatée au 1er septembre 1939). Gazage au monoxyde de carbone testé à Brandebourg en janvier 1940 ; ses agents sont transférés à Chełmno et Bełżec à l'automne 1941." },
+    { id: "q21", theme: "P3A", type: "qcm", kind: "date",
+      question: "⚡ Quand démarre l'offensive à l'Ouest ?",
+      options: ["10 mai 1940", "14 juin 1940", "3 novembre 1939", "22 juin 1941"],
+      answer: 0,
+      explanation: "10 mai 1940, percée par les Ardennes. Paris occupée le 14 juin, 1,8 million de prisonniers français, armistice signé dans le wagon de Rethondes (dimension revancharde)." },
+    { id: "q22", theme: "P3A", type: "open", kind: "notion",
+      question: "🏝️ Présentez le plan Madagascar et pourquoi il est abandonné.",
+      corrige: "Élaboré par le RSHA après la victoire sur la France : déportation de 4 millions de Juifs vers Madagascar (colonie française pauvre), sous surveillance d'un État policier SS insulaire. Il porte une dimension génocidaire latente (extermination passive, « laisser mourir »). Abandonné au profit d'une radicalisation : l'enchaînement de plans toujours plus radicaux (« dialectique infernale ») conduit à la solution d'extermination sur place. En mars 1941, déportations interrompues par la priorité ferroviaire donnée à Barbarossa.",
+      keywords: ["4 millions", "RSHA", "dimension génocidaire latente", "dialectique infernale", "extermination sur place"] },
+    { id: "q23", theme: "P3A", type: "open", kind: "notion",
+      question: "📜 Quels textes de mai-juin 1941 criminalisent d'avance la guerre à l'Est ?",
+      corrige: "1. Le décret sur la juridiction militaire (13 mai 1941) : soustrait aux tribunaux militaires les crimes commis par des soldats contre les civils soviétiques, « permis de tuer ». 2. L'ordre des commissaires (6 juin 1941) : exécution immédiate des commissaires politiques capturés. S'y ajoute la décision que la Wehrmacht vivra sur le pays, condamnant des millions de civils à la famine (Plan Famine). Hitler annonce une « guerre d'anéantissement » (Vernichtungskrieg) contre le judéo-bolchévisme.",
+      keywords: ["13 mai 1941", "6 juin 1941", "permis de tuer", "commissaires", "guerre d'anéantissement"] },
+    { id: "q24", theme: "P3A", type: "qcm", kind: "notion",
+      question: "🥾 Quelle part de la Wehrmacht se déplace à pied pour Barbarossa ?",
+      options: ["Un quart", "La moitié", "Les trois quarts (et jusqu'à 750 000 chevaux)", "Quasi 100 %, armée entièrement motorisée"],
+      answer: 2,
+      explanation: "Les trois quarts des effectifs à pied, 750 000 chevaux : loin du mythe d'une armée entièrement mécanisée. Défis logistiques redoutables face à l'espace soviétique." },
+    { id: "q25", theme: "P3A", type: "qcm", kind: "date",
+      question: "🧬 Qui devient « commissaire du Reich pour le renforcement de la germanité » ?",
+      options: ["Himmler, par le décret du 7 octobre 1939", "Heydrich, en janvier 1942", "Göring, en 1936", "Sauckel, le 21 mars 1942"],
+      answer: 0,
+      explanation: "Himmler, décret du 7 octobre 1939 : volet « positif » (installer des colons) et volet « négatif » (éliminer les « indésirables »). Le Gouvernement général devient une sorte d'État colonial ; fusion Sipo-SD dans le RSHA le 27 septembre 1939." },
+    // ---- P3B
+    { id: "q26", theme: "P3B", type: "qcm", kind: "date",
+      question: "⚔️ Quand l'opération Barbarossa est-elle lancée ?",
+      options: ["22 juin 1941", "10 mai 1940", "5 décembre 1941", "30 juin 1941"],
+      answer: 0,
+      explanation: "22 juin 1941, autour du solstice d'été. Contre-offensive soviétique devant Moscou le 5 décembre 1941." },
+    { id: "q27", theme: "P3B", type: "open", kind: "notion",
+      question: "💎 Expliquez le concept de « cristallisation » du génocide.",
+      corrige: "La Solution finale résulte d'une dynamique processuelle mise en place progressivement entre l'été 1941 et l'été 1942 : pas de bascule unique, mais des seuils décisionnaires successifs (massacres des hommes adultes par les Einsatzgruppen, extension aux communautés entières, déportations des Juifs d'Allemagne à partir de mi-septembre 1941, gazages à Chełmno et Bełżec, décision paneuropéenne en décembre 1941, Wannsee en janvier 1942). Facteurs : recherche d'une solution, logique de guerre, versant destructeur d'une planification, dialectique sommet/base.",
+      keywords: ["processus", "seuils", "été 1941", "été 1942", "dialectique", "pas de bascule unique"] },
+    { id: "q28", theme: "P3B", type: "qcm", kind: "date",
+      question: "💥 Que se passe-t-il les 7, 11 et 12 décembre 1941 ?",
+      options: ["Pearl Harbor, puis déclaration de guerre allemande aux États-Unis, puis réunion d'Hitler avec les Reichsleiter et Gauleiter", "Débarquement, armistice, capitulation", "Munich, Anschluss, remilitarisation", "Lancement de Barbarossa, de Typhon, d'Uranus"],
+      answer: 0,
+      explanation: "7 décembre : Pearl Harbor, entrée en guerre des États-Unis. 11 décembre : l'Allemagne leur déclare la guerre. 12 décembre : Hitler réunit Reichsleiter et Gauleiter ; moment clé de la décision de généraliser l'extermination des Juifs d'Europe selon de nombreux historiens." },
+    { id: "q29", theme: "P3B", type: "qcm", kind: "date",
+      question: "🚂 Quand se tient la conférence de Wannsee ?",
+      options: ["12 décembre 1941", "20 janvier 1942", "16-17 juillet 1942", "2 février 1943"],
+      answer: 1,
+      explanation: "20 janvier 1942, convoquée par Heydrich (chef du RSHA) : coordination administrative et ferroviaire de la Solution finale à l'échelle européenne (environ 11 millions de personnes). Le Vel d'Hiv, c'est 16-17 juillet 1942 ; Stalingrad capitule le 2 février 1943." },
+    { id: "q30", theme: "P3B", type: "open", kind: "citation",
+      question: "🎓 Que dit l'historiographie (Browning) sur les exécutants de la Shoah et sur l'explication du génocide ?",
+      corrige: "Christopher Browning montre que des hommes ordinaires, non prédisposés, deviennent exécutants dans un contexte situationnel et idéologique précis. L'historiographie refuse de réduire la Shoah à un ordre unique ou à une date de bascule : elle résulte d'une dialectique entre le sommet du régime, un appareil polycratique, les initiatives sur le terrain et la conjoncture militaire. Il pose aussi la question de la connaissance et de la complicité des sociétés européennes.",
+      keywords: ["hommes ordinaires", "Browning", "situationnel", "dialectique", "pas d'ordre unique"] },
+    { id: "q31", theme: "P3B", type: "qcm", kind: "date",
+      question: "❄️ Quand l'opération Uranus encercle-t-elle la VIe armée à Stalingrad ?",
+      options: ["19 novembre 1942", "2 février 1943", "12 juillet 1943", "5 juillet 1943"],
+      answer: 0,
+      explanation: "19 novembre 1942, double contre-offensive sur les flancs tenus par des armées roumaines ; 250 000 à 300 000 hommes encerclés en quatre jours. Capitulation le 2 février 1943 (91 000 survivants) : première grande défaite terrestre du Reich. Koursk, 5 juillet - 23 août 1943." },
+    { id: "q32", theme: "P3B", type: "open", kind: "notion",
+      question: "🏭 Présentez les trois personnages de l'effort de guerre allemand 1942-1943 et leur rôle.",
+      corrige: "Albert Speer : réorganisation industrielle, hausse de la production d'armement (« miracle Speer ») appuyée sur la main-d'œuvre contrainte et concentrationnaire. Fritz Sauckel : plénipotentiaire général à l'emploi (21 mars 1942), déportation de travailleurs forcés, STO imposé à Vichy (nourrit la Résistance). Herbert Backe : prélèvements agricoles massifs sur l'Europe occupée, pilier du Plan Famine. Le régime mobilise environ 13 millions de travailleurs non allemands, société coloniale et d'apartheid.",
+      keywords: ["Speer", "Sauckel", "Backe", "travailleurs forcés", "STO", "Plan Famine"] },
+  ],
+  sujets: [
+    { id: "s1", theme: "P2A", emoji: "🚩",
+      title: "1933-1934 : la prise du pouvoir nazie est-elle une révolution ?",
+      hint: "Pense au décalage entre révolution proclamée et alliances avec les conservateurs ; à la « légalité » des pleins pouvoirs ; à la Nuit des longs couteaux comme moment de vérité.",
+      problematique: "Dans quelle mesure la « révolution nationale » de 1933-1934 transforme-t-elle réellement l'État et la société allemands, alors même qu'elle emprunte des voies légales et s'allie aux élites conservatrices ?",
+      plan: [
+        "I. Une prise du pouvoir « légale » et appuyée sur les conservateurs (janvier-juillet 1933) : coalition, décrets d'exception, pleins pouvoirs votés avec le Zentrum, parti unique le 14 juillet 1933.",
+        "II. Une « révolution » autocentrée sur le parti : Gleichschaltung, terreur SA et premiers camps, auto-mise au pas opportuniste, refondation raciale (stérilisation, Sang et Sol).",
+        "III. Été 1934, l'arbitrage décisif : Nuit des longs couteaux (victoire de la Wehrmacht et de la SS sur la SA), mort d'Hindenburg, Führer und Reichskanzler, serment de l'armée : la contre-révolution conservatrice a échoué.",
+      ] },
+    { id: "s2", theme: "P2C", emoji: "🌪️",
+      title: "1937-1939 : pourquoi le régime nazi entre-t-il en guerre ?",
+      hint: "Croise l'impasse économique (autarcie, devises, main-d'œuvre), la radicalisation idéologique et les opportunités diplomatiques.",
+      problematique: "La guerre de 1939 est-elle l'aboutissement d'un projet hitlérien ou la fuite en avant d'un régime poussé par ses impasses internes et l'inaction des démocraties ?",
+      plan: [
+        "I. Une économie en impasse : autarcie, Plan de Quatre Ans, manque de matières premières, plus de 20 % du revenu national au réarmement dès 1938, sacrifice du pouvoir d'achat.",
+        "II. La fuite en avant expansionniste : Anschluss (mars 1938), Sudètes et Munich (septembre 1938), destruction de la Tchécoslovaquie (mars 1939), pacte germano-soviétique (23 août 1939).",
+        "III. Une spirale de radicalisation : surenchère polycratique, dérivation et boucs émissaires, discours de la prophétie (30 janvier 1939) ; conclusion sur le débat intentionnistes / fonctionnalistes.",
+      ] },
+    { id: "s3", theme: "P3B", emoji: "🕯️",
+      title: "Le génocide des Juifs : projet ou processus ?",
+      hint: "Appuie-toi sur le discours de la prophétie, la T4, les étapes de l'été 1941 à Wannsee, et les lectures intentionnaliste / fonctionnaliste.",
+      problematique: "Comment expliquer le passage de la persécution à l'extermination systématique des Juifs d'Europe entre 1939 et 1942 : fruit d'un projet idéologique préétabli ou cristallisation processuelle de la violence ?",
+      plan: [
+        "I. Des solutions territoriales (1939-1941) : ghettos, plan Madagascar, déportations, logique du « laisser mourir » ; le discours de la prophétie (30 janvier 1939) et ses lectures opposées.",
+        "II. L'accélération de la guerre raciale (été-décembre 1941) : Einsatzgruppen, extension aux communautés entières (Kamenets-Podolski, Babi Yar), Chełmno et Bełżec, déportation des Juifs d'Allemagne, tournant de décembre 1941.",
+        "III. La planification paneuropéenne (1942) : Wannsee (20 janvier 1942), centres de mise à mort (Treblinka, Auschwitz), liquidation des ghettos, rafles en Europe occidentale (Vel d'Hiv). Conclusion : processus cumulatif, dialectique sommet/base, historiographie (Browning).",
+      ] },
+    { id: "s4", theme: "P3A", emoji: "🌍",
+      title: "La guerre d'anéantissement à l'Est : guerre totale ou utopie coloniale ?",
+      hint: "Vernichtungskrieg, Plan Famine, Generalplan Ost, Einsatzgruppen, main-d'œuvre.",
+      problematique: "En quoi l'offensive contre l'URSS réunit-elle guerre conventionnelle, projet colonial et guerre raciale de manière inédite dans l'histoire ?",
+      plan: [
+        "I. Une guerre conçue comme anéantissement : Directive n° 21, décrets criminels (13 mai et 6 juin 1941), guerre contre le judéo-bolchévisme, Blitzkrieg espéré.",
+        "II. Le versant colonial du projet : Generalplan Ost (45 millions de personnes déplacées ou éliminées), Plan Famine, germanisation, ghettoïsation et main-d'œuvre corvéable.",
+        "III. L'impasse (décembre 1941 - été 1943) : échec devant Moscou, mondialisation du conflit (Pearl Harbor), Stalingrad, Koursk ; la radicalisation génocidaire comme substitut à la victoire.",
+      ] },
+    { id: "s5", theme: "P2B", emoji: "🎭",
+      title: "Le IIIe Reich : dictature par la seule terreur, ou dictature du consentement ?",
+      hint: "Gestapo peu nombreuse, dénonciations, propagande par le geste, fêtes, Kraft durch Freude, popularité d'Hitler, critique des cadres locaux.",
+      problematique: "Comment le régime nazi obtient-il le consentement d'une société dont il encadre et surveille chaque instant : par la terreur, par la séduction, ou par une mobilisation participative ?",
+      plan: [
+        "I. Un appareil de terreur efficace mais limité : fusion SS-Police, Gestapo aux effectifs réduits, société de surveillance mutuelle, État normatif contre État de mesure.",
+        "II. Séduire et intégrer : retour au plein-emploi, Volksempfänger, Kraft durch Freude, fêtes civiques, propagande par le geste ; les limites (salaires bloqués, Volkswagen, critiques contre les « faisans dorés »).",
+        "III. Les zones grises du consentement : opportunisme, Églises (Concordat puis Mit brennender Sorge), dissidences naissantes ; conclusion sur la Volksgemeinschaft comme communauté d'exclusion.",
+      ] },
+  ],
+};
+
+</script>
+<script>
+"use strict";
+
+// ------------------------------------------------------------------
+// Utilitaires
+// ------------------------------------------------------------------
+
+const STORE_KEY = "nazisme-tutor-v2";
+const SELF_LABELS = ["😕 Non su", "🤔 Approximatif", "😃 Acquis"];
+const SELF_COLORS = ["#dc2626", "#f59e0b", "#16a34a"];
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function loadStore() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return { sessions: [], sujets: [] };
+}
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state.store)); } catch (e) {} }
+
+function dayKey(d) { const x = d || new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+
+// PRNG déterministe par date : la sélection du jour change chaque jour
+function seedFromDate(d) {
+  const s = dayKey(d);
+  let h = 1779033703;
+  for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ------------------------------------------------------------------
+// État global
+// ------------------------------------------------------------------
+
+const state = {
+  store: loadStore(),
+  tab: "quiz",
+  quiz: null,      // session en cours { queue, idx, results, mode, theme, kind, done }
+  sujetId: null,   // sujet sélectionné
+};
+
+// ------------------------------------------------------------------
+// Sélection du jour (varie chaque jour, tient compte des erreurs passées)
+// ------------------------------------------------------------------
+
+function missCount(qid) {
+  let n = 0;
+  state.store.sessions.forEach(s => (s.results || []).forEach(r => { if (r.qid === qid && r.correct === false) n++; }));
+  return n;
+}
+
+function dailySelection(d) {
+  const rnd = mulberry32(seedFromDate(d));
+  const qs = BANK.questions.slice();
+  // pondération : les questions déjà manquées passent devant, puis tirage
+  const weighted = [];
+  qs.forEach(q => { const m = missCount(q.id); const w = 1 + m * 2; for (let i = 0; i < w; i++) weighted.push(q); });
+  const picked = [];
+  const seen = {};
+  let guard = 0;
+  while (picked.length < Math.min(8, qs.length) && guard < 500) {
+    guard++;
+    const q = weighted[Math.floor(rnd() * weighted.length)];
+    if (!seen[q.id]) { seen[q.id] = true; picked.push(q); }
+  }
+  // ordre : tirage déterministe du jour
+  const ordered = picked.slice().sort((a, b) => rnd() - rnd());
+  const sujet = BANK.sujets[Math.floor(rnd() * BANK.sujets.length)];
+  return { questions: ordered, sujetId: sujet.id };
+}
+
+// ------------------------------------------------------------------
+// Onglet Interrogation
+// ------------------------------------------------------------------
+
+function startQuiz(questions, mode, theme, kind) {
+  state.quiz = { queue: questions, idx: 0, results: [], mode: mode, theme: theme, kind: kind, picked: null, revealed: false };
+  renderQuiz();
+}
+
+function startDaily() {
+  const d = dailySelection(new Date());
+  startQuiz(d.questions, "DAILY", "ALL", "MIX");
+}
+
+function quizPickThemeQuestions(theme, kind, count) {
+  let pool = BANK.questions.filter(q => (theme === "ALL" || q.theme === theme) && (kind === "ALL" || q.kind === kind));
+  pool = pool.slice().sort(() => Math.random() - 0.5);
+  return pool.slice(0, Math.min(count, pool.length));
+}
+
+function answerQCM(i) {
+  const qz = state.quiz; if (!qz || qz.revealed) return;
+  const q = qz.queue[qz.idx];
+  qz.picked = i;
+  qz.revealed = true;
+  qz.results.push({ qid: q.id, correct: i === q.answer, self: null });
+  renderQuiz();
+}
+
+function revealOpen() {
+  const qz = state.quiz; if (!qz || qz.revealed) return;
+  qz.revealed = true;
+  qz.results.push({ qid: qz.queue[qz.idx].id, correct: null, self: null });
+  renderQuiz();
+}
+
+function selfEval(v) {
+  const qz = state.quiz; if (!qz) return;
+  const last = qz.results[qz.results.length - 1];
+  if (last) { last.correct = v === 2; last.self = v; }
+  nextQuestion();
+}
+
+function nextQuestion() {
+  const qz = state.quiz; if (!qz) return;
+  qz.picked = null; qz.revealed = false;
+  if (qz.idx + 1 >= qz.queue.length) {
+    const score = qz.results.filter(r => r.correct === true).length;
+    state.store.sessions.push({
+      id: "s" + Date.now() + Math.floor(Math.random() * 9999),
+      dateISO: new Date().toISOString(),
+      mode: qz.mode, theme: qz.theme, kind: qz.kind,
+      results: qz.results, score: score, total: qz.queue.length,
+    });
+    saveStore();
+    qz.done = true;
+  } else {
+    qz.idx++;
+  }
+  renderQuiz();
+}
+
+function encouragingMsg(pct) {
+  if (pct >= 90) return "🌟 Excellent ! Tu maîtrises cette série. On peut monter en difficulté avec les sujets de réflexion.";
+  if (pct >= 75) return "💪 Très bon score. Consolidation ciblée sur les chapitres en orange et ce sera parfait.";
+  if (pct >= 50) return "📈 Des progrès nets mais des dates encore fragiles : refais cette série dans 2 jours.";
+  return "🎯 Premier passage : les erreurs sont normales, elles ciblent tes révisions. Relis la fiche puis recommence !";
+}
+
+function renderQuizSetup() {
+  const d = dailySelection(new Date());
+  const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const doneToday = state.store.sessions.some(s => s.mode === "DAILY" && s.dateISO.slice(0, 10) === dayKey());
+  let html = `
+    <div class="card highlight">
+      <div class="card-title">🌟 Sélection du jour — ${esc(today)}</div>
+      <p class="muted">8 questions et un sujet de réflexion renouvelés chaque jour, choisis dans la banque en tenant compte de tes erreurs passées.</p>
+      <p class="muted">✍️ Sujet du jour : ${esc(BANK.sujets.find(s => s.id === d.sujetId).emoji + " " + BANK.sujets.find(s => s.id === d.sujetId).title)}</p>
+      <button class="btn primary" data-act="daily">${doneToday ? "🔁 Refaire la sélection du jour" : "🚀 Commencer la sélection du jour"}</button>
+      ${doneToday ? '<p class="muted small">✅ Sélection du jour déjà validée, bravo !</p>' : ""}
+    </div>
+    <div class="card">
+      <div class="card-title">🎛️ Mode libre</div>
+      <div class="field"><label>📗 Chapitre</label>
+        <div class="chips" id="theme-chips">
+          <button class="chip active" data-type="theme" data-val="ALL">Tout le cours</button>
+          ${Object.keys(BANK.themes).map(k => `<button class="chip" data-type="theme" data-val="${k}">${BANK.themes[k].short}</button>`).join("")}
+        </div>
+      </div>
+      <div class="field"><label>🎲 Type de questions</label>
+        <div class="chips" id="kind-chips">
+          <button class="chip active" data-type="kind" data-val="ALL">Mélange</button>
+          <button class="chip" data-type="kind" data-val="date">🗓️ Dates</button>
+          <button class="chip" data-type="kind" data-val="citation">💬 Citations</button>
+          <button class="chip" data-type="kind" data-val="notion">🧠 Notions</button>
+        </div>
+      </div>
+      <div class="field"><label>#️⃣ Nombre de questions</label>
+        <div class="chips">
+          ${[5, 8, 12, 32].map(n => `<button class="chip" data-type="count" data-val="${n}">${n === 32 ? "Tout (32)" : n}</button>`).join("")}
+        </div>
+      </div>
+      <button class="btn primary" data-act="free">🎲 Lancer l'interrogation</button>
+    </div>`;
+  $("#view").innerHTML = html;
+  state.freeSel = state.freeSel || { theme: "ALL", kind: "ALL", count: 8 };
+  // re-synchroniser les chips actives
+  $("#view").querySelectorAll(".chip").forEach(c => {
+    const t = c.dataset.type;
+    if (t && state.freeSel[t] !== undefined) {
+      const isCount = t === "count";
+      c.classList.toggle("active", isCount ? +c.dataset.val === state.freeSel.count : c.dataset.val === state.freeSel[t]);
+    }
+  });
+}
+
+function renderQuizRun() {
+  const qz = state.quiz;
+  const q = qz.queue[qz.idx];
+  const t = BANK.themes[q.theme];
+  if (qz.done) { renderQuizDone(); return; }
+  let body = `
+    <div class="row between"><span class="muted">Question ${qz.idx + 1} / ${qz.queue.length}</span>
+      <span class="badge" style="background:${t.color}22;color:${t.color}">${t.short} · ${q.kind}</span></div>
+    <div class="progress"><div class="progress-bar" style="width:${(qz.idx / qz.queue.length) * 100}%"></div></div>
+    <div class="card"><div class="q-text">${esc(q.question)}</div>`;
+  if (q.type === "qcm") {
+    body += `<div class="options">` + q.options.map((o, i) => {
+      let cls = "opt";
+      if (qz.revealed) {
+        if (i === q.answer) cls += " good";
+        else if (i === qz.picked) cls += " bad";
+      }
+      return `<button class="${cls}" data-opt="${i}" ${qz.revealed ? "disabled" : ""}>${esc(o)}</button>`;
+    }).join("") + `</div>`;
+  } else {
+    body += `<textarea id="open-answer" rows="4" placeholder="✍️ Réponds ici en quelques lignes (écrire avant de vérifier, c'est 2 fois plus efficace pour mémoriser…)"></textarea>`;
+    if (!qz.revealed) body += `<button class="btn" data-act="reveal">👀 Voir le corrigé</button>`;
+  }
+  if (qz.revealed) {
+    const verdict = q.type === "qcm" ? (qz.picked === q.answer ? "✅ Juste !" : "❌ Faux") : "📘 Corrigé";
+    body += `<div class="correction"><div class="correction-title">${verdict}</div>
+      <div>${esc(q.type === "qcm" ? q.explanation : q.corrige)}</div>`;
+    if (q.type === "open") {
+      body += `<div class="keywords">` + q.keywords.map(k => `<span class="kw">${esc(k)}</span>`).join("") + `</div>`;
+    }
+    body += `</div>`;
+    if (q.type === "qcm") {
+      body += `<button class="btn primary" data-act="next">${qz.idx + 1 >= qz.queue.length ? "🏁 Terminer" : "➡️ Suivante"}</button>`;
+    } else {
+      body += `<div class="selfbox"><span class="muted">Auto-évalue ta réponse :</span><div class="chips">` +
+        SELF_LABELS.map((l, v) => `<button class="chip" style="border-color:${SELF_COLORS[v]};color:${SELF_COLORS[v]}" data-self="${v}">${l}</button>`).join("") + `</div></div>`;
+    }
+  }
+  body += `</div>`;
+  $("#view").innerHTML = body;
+}
+
+function renderQuizDone() {
+  const qz = state.quiz;
+  const score = qz.results.filter(r => r.correct === true).length;
+  const pct = qz.results.length ? Math.round((score / qz.results.length) * 100) : 0;
+  const byTheme = {};
+  qz.results.forEach(r => {
+    const q = BANK.questions.find(x => x.id === r.qid);
+    if (!q) return;
+    byTheme[q.theme] = byTheme[q.theme] || { ok: 0, tot: 0 };
+    byTheme[q.theme].tot++; if (r.correct) byTheme[q.theme].ok++;
+  });
+  let html = `
+    <div class="card">
+      <div class="bigscore">${pct >= 80 ? "🏆" : pct >= 50 ? "💪" : "🌱"} ${pct}%</div>
+      <div class="muted center">${score} / ${qz.results.length} réponses justes</div>
+      <div class="progress big"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="encourage">${encouragingMsg(pct)}</div>
+      <div class="chips">` + Object.keys(byTheme).map(k => {
+        const d = byTheme[k];
+        const col = d.ok === d.tot ? "#16a34a" : d.ok === 0 ? "#dc2626" : "#f59e0b";
+        return `<span class="chip" style="border-color:${col};color:${col}">${BANK.themes[k].short} : ${d.ok}/${d.tot}</span>`;
+      }).join("") + `</div>
+      <div class="muted small">📌 Les questions manquées reviendront en priorité dans les sélections à venir.</div>
+      <div class="row"><button class="btn primary" data-act="back-setup">🔄 Nouvelle interrogation</button>
+      <button class="btn" data-act="goto-stats">📈 Voir mes progrès</button></div>
+    </div>`;
+  $("#view").innerHTML = html;
+}
+
+function renderQuiz() {
+  if (!state.quiz) renderQuizSetup();
+  else renderQuizRun();
+}
+
+// ------------------------------------------------------------------
+// Onglet Sujets
+// ------------------------------------------------------------------
+
+function renderSujets() {
+  const d = dailySelection(new Date());
+  const sujet = BANK.sujets.find(s => s.id === state.sujetId);
+  if (!sujet) {
+    $("#view").innerHTML = `
+      <div class="muted" style="margin-bottom:12px">✍️ Choisis un sujet. Rédige d'abord une problématique et un plan, puis compare avec la proposition du professeur.</div>
+      <div class="card highlight"><div class="card-title">🌟 Sujet du jour</div>
+        <div>${BANK.sujets.find(s => s.id === d.sujetId).emoji} ${esc(BANK.sujets.find(s => s.id === d.sujetId).title)}</div>
+        <button class="btn primary" style="margin-top:10px" data-sujet="${d.sujetId}">✍️ Traiter ce sujet</button></div>
+      <div style="margin-top:12px">` + BANK.sujets.map(s => {
+        const n = state.store.sujets.filter(a => a.sujetId === s.id).length;
+        return `<div class="card clickable" data-sujet="${s.id}">
+          <div class="card-title">${s.emoji} ${esc(s.title)}</div>
+          <div class="muted small">${esc(BANK.themes[s.theme].label)}${n ? " · ✅ " + n + " essai" + (n > 1 ? "s" : "") : ""}</div>
+        </div>`;
+      }).join("") + `</div>`;
+    return;
+  }
+  const attempts = state.store.sujets.filter(a => a.sujetId === sujet.id);
+  const last = attempts[attempts.length - 1];
+  $("#view").innerHTML = `
+    <button class="btn ghost" data-act="sujets-back">← Retour aux sujets</button>
+    <div class="card">
+      <div class="card-title">${sujet.emoji} ${esc(sujet.title)}</div>
+      <div class="hint">💡 Indice : ${esc(sujet.hint)}</div>
+      <div class="field"><label>🎯 Ta problématique</label>
+        <textarea id="pb" rows="3" placeholder="Une bonne problématique pose une tension, pas une simple question de fait…">${last ? esc(last.problematique) : ""}</textarea></div>
+      <div class="field"><label>🗺️ Ton plan (I. II. III. avec sous-arguments)</label>
+        <textarea id="pl" rows="7" placeholder="I. …&#10;II. …&#10;III. …">${last ? esc(last.plan) : ""}</textarea></div>
+      <button class="btn primary" data-act="sujet-reveal">🎓 Voir la proposition du professeur</button>
+      <div id="sujet-corrige"></div>
+    </div>`;
+}
+
+function revealSujet() {
+  const sujet = BANK.sujets.find(s => s.id === state.sujetId);
+  const pb = $("#pb").value, pl = $("#pl").value;
+  state.store.sujets.push({ id: "a" + Date.now(), dateISO: new Date().toISOString(), sujetId: sujet.id, problematique: pb, plan: pl, self: null });
+  saveStore();
+  $("#sujet-corrige").innerHTML = `
+    <div class="correction">
+      <div class="correction-title">🧪 Proposition du professeur</div>
+      <div class="sub-title">Problématique proposée</div><p>${esc(sujet.problematique)}</p>
+      <div class="sub-title">Plan proposé</div>
+      <ul>${sujet.plan.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+      <p class="muted small">Compare : ta problématique dit-elle la même tension ? Ton plan suit-il une progression logique ? Les faits et dates que tu cites sont-ils dans les fiches ? Note tes écarts, c'est là que se joue la progression. 💪</p>
+    </div>`;
+  document.querySelector('[data-act="sujet-reveal"]').style.display = "none";
+}
+
+// ------------------------------------------------------------------
+// Onglet Progrès & assiduité
+// ------------------------------------------------------------------
+
+function renderStats() {
+  const sessions = state.store.sessions;
+  const all = sessions.flatMap(s => s.results || []);
+  const accuracy = all.length ? Math.round((all.filter(r => r.correct).length / all.length) * 100) : null;
+
+  const perTheme = Object.keys(BANK.themes).map(k => {
+    const rs = all.filter(r => { const q = BANK.questions.find(x => x.id === r.qid); return q && q.theme === k; });
+    const ok = rs.filter(r => r.correct).length;
+    return { key: k, short: BANK.themes[k].short, color: BANK.themes[k].color, n: rs.length, pct: rs.length ? Math.round((ok / rs.length) * 100) : 0 };
+  });
+
+  const chartData = sessions.map((s, i) => ({ name: "S" + (i + 1), score: Math.round((s.score / Math.max(1, s.total)) * 100), date: s.dateISO.slice(5, 10) }));
+
+  const activeDays = new Set([...sessions.map(s => s.dateISO.slice(0, 10)), ...state.store.sujets.map(a => a.dateISO.slice(0, 10))]);
+  const today = new Date();
+  const days = [];
+  for (let i = 55; i >= 0; i--) { const dt = new Date(today); dt.setDate(dt.getDate() - i); const k = dayKey(dt); days.push({ key: k, active: activeDays.has(k) }); }
+  let streak = 0;
+  for (let i = days.length - 1; i >= 0; i--) {
+    if (days[i].active) streak++;
+    else if (i === days.length - 1) continue;
+    else break;
+  }
+
+  const misses = {};
+  all.forEach(r => { if (r.correct === false) misses[r.qid] = (misses[r.qid] || 0) + 1; });
+  const worst = Object.entries(misses).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([qid, n]) => ({ q: BANK.questions.find(x => x.id === qid), n }));
+  const weak = perTheme.filter(t => t.n >= 2 && t.pct < 70).sort((a, b) => a.pct - b.pct);
+  const selfStats = { 2: all.filter(r => r.self === 2).length, 1: all.filter(r => r.self === 1).length, 0: all.filter(r => r.self === 0).length };
+
+  // mini line chart SVG
+  let lineSvg = '<div class="muted small">Lance des interrogations pour voir la courbe apparaître. 📈</div>';
+  if (chartData.length >= 1) {
+    const w = 560, h = 160, pad = 30;
+    const pts = chartData.map((d, i) => {
+      const x = pad + (chartData.length === 1 ? (w - 2 * pad) / 2 : i * ((w - 2 * pad) / (chartData.length - 1)));
+      const y = h - pad - (d.score / 100) * (h - 2 * pad);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    lineSvg = `<svg viewBox="0 0 ${w} ${h}" class="chart">
+      <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#cbd5e1"/>
+      <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" stroke="#cbd5e1"/>
+      <text x="${pad - 6}" y="${pad + 4}" text-anchor="end" font-size="10" fill="#94a3b8">100</text>
+      <text x="${pad - 6}" y="${h - pad}" text-anchor="end" font-size="10" fill="#94a3b8">0</text>
+      <polyline points="${pts}" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+      ${chartData.map((d, i) => { const x = pad + (chartData.length === 1 ? (w - 2 * pad) / 2 : i * ((w - 2 * pad) / (chartData.length - 1))); const y = h - pad - (d.score / 100) * (h - 2 * pad); return `<circle cx="${x}" cy="${y}" r="4" fill="#7c3aed"><title>${d.name} · ${d.date} · ${d.score}%</title></circle>`; }).join("")}
+      ${chartData.length <= 12 ? chartData.map((d, i) => { const x = pad + (chartData.length === 1 ? (w - 2 * pad) / 2 : i * ((w - 2 * pad) / (chartData.length - 1))); return `<text x="${x}" y="${h - 8}" text-anchor="middle" font-size="9" fill="#94a3b8">${d.name}</text>`; }).join("") : ""}
+    </svg>`;
+  }
+
+  // bar chart per theme
+  const barMaxW = 460;
+  const bars = perTheme.map(t => `
+    <div class="barrow"><span class="barlabel">${t.short}</span>
+      <div class="bartrack"><div class="barfill" style="width:${t.n ? (t.pct / 100) * barMaxW : 0}px;background:${t.color}"></div>
+      <span class="barval">${t.n ? t.pct + "% (" + t.n + " q.)" : "–"}</span></div></div>`).join("");
+
+  $("#view").innerHTML = `
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-label">🎯 Interrogations</div><div class="stat-value">${sessions.length}</div><div class="stat-sub">${state.store.sujets.length} sujet(s) rédigé(s) ✍️</div></div>
+      <div class="stat"><div class="stat-label">✅ Réponses justes</div><div class="stat-value" style="color:#16a34a">${accuracy === null ? "–" : accuracy + "%"}</div><div class="stat-sub">toutes sessions</div></div>
+      <div class="stat"><div class="stat-label">🗓️ Jours travaillés</div><div class="stat-value" style="color:#7c3aed">${activeDays.size}</div><div class="stat-sub">assiduité</div></div>
+      <div class="stat"><div class="stat-label">🔥 Série en cours</div><div class="stat-value" style="color:#ea580c">${streak}</div><div class="stat-sub">jours consécutifs</div></div>
+    </div>
+    <div class="card"><div class="card-title">🗓️ Assiduité (8 dernières semaines)</div>
+      <div class="cal">${days.map(dd => `<div class="cell${dd.active ? " on" : ""}" title="${dd.key}"></div>`).join("")}</div>
+      <div class="muted small">Un carré violet = un jour avec au moins une interrogation ou un sujet rédigé. 🟪</div></div>
+    <div class="card"><div class="card-title">📈 Scores par interrogation</div>${lineSvg}</div>
+    <div class="card"><div class="card-title">📗 Maîtrise par chapitre</div>${bars}</div>
+    ${(selfStats[0] + selfStats[1] + selfStats[2]) > 0 ? `<div class="card"><div class="card-title">🧠 Auto-évaluation des questions ouvertes</div>
+      <div class="chips">
+        <span class="chip" style="border-color:${SELF_COLORS[2]};color:${SELF_COLORS[2]}">😃 ${selfStats[2]} acquis</span>
+        <span class="chip" style="border-color:${SELF_COLORS[1]};color:${SELF_COLORS[1]}">🤔 ${selfStats[1]} approximatifs</span>
+        <span class="chip" style="border-color:${SELF_COLORS[0]};color:${SELF_COLORS[0]}">😕 ${selfStats[0]} non sus</span>
+      </div></div>` : ""}
+    <div class="card"><div class="card-title">🧭 Orientation des révisions</div>
+      ${weak.length ? `<div class="warn">📌 Priorités : ${weak.map(t => t.short + " (" + t.pct + "%)").join(", ")}. Programme une interrogation ciblée sur ces chapitres.</div>`
+        : sessions.length === 0 ? '<div class="muted small">Lance ta première interrogation : les recommandations apparaîtront ici. 🚀</div>'
+        : '<div class="ok">🌟 Aucun chapitre sous les 70 % : entretiens tes acquis et passe aux sujets de réflexion.</div>'}
+      ${worst.length ? `<div class="sub-title">Questions à revoir en priorité 🔍</div>` +
+        worst.map(w => `<div class="worst"><span class="badge" style="background:${BANK.themes[w.q.theme].color}22;color:${BANK.themes[w.q.theme].color}">${BANK.themes[w.q.theme].short}</span> ${esc(w.q.question.replace(/^\S+\s/, ""))} <span class="misscount">❌ ${w.n}</span></div>`).join("") : ""}
+    </div>
+    ${sessions.length ? `<div class="card"><div class="card-title">📜 Historique</div>` +
+      sessions.slice().reverse().slice(0, 12).map(s =>
+        `<div class="hist"><span>${new Date(s.dateISO).toLocaleDateString("fr-FR")} · ${s.theme === "ALL" ? "🌍 Tous chapitres" : BANK.themes[s.theme].short} · ${s.mode === "DAILY" ? "🌟 Jour" : "🎲 Libre"}</span><span class="badge histb">${s.score}/${s.total}</span></div>`).join("") + `</div>` : ""}`;
+}
+
+// ------------------------------------------------------------------
+// Rendu principal
+// ------------------------------------------------------------------
+
+function render() {
+  if (state.tab === "quiz") renderQuiz();
+  else if (state.tab === "sujets") renderSujets();
+  else renderStats();
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  state.quiz = null;
+  state.sujetId = null;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  render();
+}
+
+// ------------------------------------------------------------------
+// Événements
+// ------------------------------------------------------------------
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-tab], [data-act], [data-opt], [data-self], [data-sujet], .chip[data-type]");
+  if (!el) return;
+  if (el.dataset.tab) { switchTab(el.dataset.tab); return; }
+  if (el.dataset.opt !== undefined && el.dataset.opt !== "") { answerQCM(+el.dataset.opt); return; }
+  if (el.dataset.self !== undefined && el.dataset.self !== "") { selfEval(+el.dataset.self); return; }
+  if (el.dataset.sujet) { state.sujetId = el.dataset.sujet; renderSujets(); return; }
+  if (el.classList.contains("chip") && el.dataset.type) {
+    const t = el.dataset.type, v = el.dataset.val;
+    state.freeSel = state.freeSel || { theme: "ALL", kind: "ALL", count: 8 };
+    if (t === "count") state.freeSel.count = +v; else state.freeSel[t] = v;
+    el.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    return;
+  }
+  switch (el.dataset.act) {
+    case "daily": startDaily(); break;
+    case "free": {
+      const s = state.freeSel;
+      const qs = quizPickThemeQuestions(s.theme, s.kind, s.count);
+      if (qs.length) startQuiz(qs, "FREE", s.theme, s.kind);
+      break;
+    }
+    case "reveal": revealOpen(); break;
+    case "next": nextQuestion(); break;
+    case "back-setup": state.quiz = null; renderQuiz(); break;
+    case "goto-stats": state.quiz = null; switchTab("stats"); break;
+    case "sujets-back": state.sujetId = null; renderSujets(); break;
+    case "sujet-reveal": revealSujet(); break;
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => { render(); });
+
+</script>
+</body>
+</html>
