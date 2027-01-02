@@ -102,14 +102,15 @@ function answerQCM(i) {
   const q = qz.queue[qz.idx];
   qz.picked = i;
   qz.revealed = true;
-  qz.results.push({ qid: q.id, correct: i === q.answer, self: null });
+  qz.results.push({ qid: q.id, correct: i === q.answer, picked: q.options[i], self: null });
   renderQuiz();
 }
 
 function revealOpen() {
   const qz = state.quiz; if (!qz || qz.revealed) return;
   qz.revealed = true;
-  qz.results.push({ qid: qz.queue[qz.idx].id, correct: null, self: null });
+  const typed = ($("#open-answer") && $("#open-answer").value) || "";
+  qz.results.push({ qid: qz.queue[qz.idx].id, correct: null, self: null, answer: typed.trim() });
   renderQuiz();
 }
 
@@ -324,6 +325,56 @@ function revealSujet() {
 }
 
 // ------------------------------------------------------------------
+// Envoi du rapport au professeur
+// ------------------------------------------------------------------
+
+const REPORT_EMAIL = "germainmillischer@gmail.com";
+
+function buildReport() {
+  const lines = [];
+  lines.push("RAPPORT RÉVISIONS NAZISME – Clotilde");
+  lines.push("Généré le " + new Date().toLocaleString("fr-FR"));
+  lines.push("");
+  const sessions = state.store.sessions || [];
+  lines.push("=== INTERROGATIONS (" + sessions.length + ") ===");
+  sessions.forEach((s, i) => {
+    lines.push("");
+    lines.push("--- Session " + (i + 1) + " : " + new Date(s.dateISO).toLocaleString("fr-FR") + " | " + (s.theme === "ALL" ? "tous chapitres" : (BANK.themes[s.theme] ? BANK.themes[s.theme].short : s.theme)) + " | " + (s.mode === "DAILY" ? "sélection du jour" : "mode libre") + " | score " + s.score + "/" + s.total);
+    (s.results || []).forEach(r => {
+      const q = BANK.questions.find(x => x.id === r.qid);
+      if (!q) return;
+      const th = BANK.themes[q.theme] ? BANK.themes[q.theme].short : q.theme;
+      lines.push("[" + th + " | " + q.kind + "] " + q.question);
+      if (r.picked !== undefined) lines.push("  Sa réponse : " + r.picked + (r.correct === true ? " (juste)" : " (faux, bonne réponse : " + q.options[q.answer] + ")"));
+      if (r.answer) lines.push("  Sa réponse rédigée : " + r.answer.replace(/\s*\n\s*/g, " / "));
+      if (r.self !== null && r.self !== undefined) lines.push("  Auto-évaluation : " + SELF_LABELS[r.self]);
+    });
+  });
+  const sujets = state.store.sujets || [];
+  lines.push("");
+  lines.push("=== SUJETS DE RÉFLEXION (" + sujets.length + ") ===");
+  sujets.forEach((a, i) => {
+    const su = BANK.sujets.find(x => x.id === a.sujetId);
+    lines.push("");
+    lines.push("--- Sujet " + (i + 1) + " : " + (su ? su.title : a.sujetId) + " | " + new Date(a.dateISO).toLocaleString("fr-FR"));
+    lines.push("Problématique : " + (a.problematique || "(vide)"));
+    lines.push("Plan : " + (a.plan || "(vide)").replace(/\s*\n\s*/g, " / "));
+  });
+  return lines.join("\n");
+}
+
+function sendReport() {
+  const report = buildReport();
+  const truncated = report.length > 12000;
+  const body = truncated ? report.slice(0, 12000) + "\n… (tronqué : version complète copiée dans le presse-papiers)" : report;
+  const subject = "Révisions Nazisme – rapport de Clotilde – " + dayKey();
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(report); } catch (e) {}
+  location.href = "mailto:" + REPORT_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  const st = $("#report-status");
+  if (st) st.innerHTML = "📬 Email pré-rempli ouvert vers le professeur. Le rapport complet est aussi copié dans le presse-papiers : colle-le dans l'email si le corps est vide ou tronqué.";
+}
+
+// ------------------------------------------------------------------
 // Onglet Progrès & assiduité
 // ------------------------------------------------------------------
 
@@ -385,6 +436,10 @@ function renderStats() {
       <span class="barval">${t.n ? t.pct + "% (" + t.n + " q.)" : "–"}</span></div></div>`).join("");
 
   $("#view").innerHTML = `
+    <div class="card highlight"><div class="card-title">📤 Envoyer mes réponses au professeur</div>
+      <p class="muted small">Compile tes interrogations et tes sujets dans un email pré-rempli vers le professeur, pour un retour personnalisé.</p>
+      <button class="btn primary" data-act="send-report">📤 Envoyer mes réponses</button>
+      <div id="report-status" class="muted small" style="margin-top:8px"></div></div>
     <div class="stats-grid">
       <div class="stat"><div class="stat-label">🎯 Interrogations</div><div class="stat-value">${sessions.length}</div><div class="stat-sub">${state.store.sujets.length} sujet(s) rédigé(s) ✍️</div></div>
       <div class="stat"><div class="stat-label">✅ Réponses justes</div><div class="stat-value" style="color:#16a34a">${accuracy === null ? "–" : accuracy + "%"}</div><div class="stat-sub">toutes sessions</div></div>
@@ -465,6 +520,7 @@ document.addEventListener("click", (e) => {
     case "goto-stats": state.quiz = null; switchTab("stats"); break;
     case "sujets-back": state.sujetId = null; renderSujets(); break;
     case "sujet-reveal": revealSujet(); break;
+    case "send-report": sendReport(); break;
   }
 });
 
