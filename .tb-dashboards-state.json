@@ -1,12 +1,12 @@
 {
   "pages": {
     "marees": {
-      "hash": "23df3c72f81de09704c9b5850c602ced4cff9bd67a41d8084cfed05928623d15",
-      "updated_at": "2027-01-01T02:10:27.865424+01:00"
+      "hash": "85ffd3f24fa0a7bba855350e0fe6a8aad774aebeefcb804dadffe638be92a52e",
+      "updated_at": "2027-01-02T05:42:38.129047+01:00"
     },
     "meteo": {
-      "hash": "6ec17a403e34904393894cf10c5ac418594fa0cd26869f6232ebdf873b7b2125",
-      "updated_at": "2027-01-01T22:56:46.284233+01:00"
+      "hash": "955041de846d3b9161cfd36afbe6e404ef4034862f5bf1b7f61a5ee116d93347",
+      "updated_at": "2027-01-02T05:42:38.129047+01:00"
     },
     "presse-crypto": {
       "hash": "382cd020d4ceb3a3080a363fa59a82a146f1d17cd7183e0a5c71b236af1ef4cf",
